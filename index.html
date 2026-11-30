@@ -77,7 +77,7 @@
       height: 100%;
       width: 0%;
       background: var(--red);
-      transition: width 0.08s linear;
+      will-change: width;
     }
 
     .fixed-top-bar .current-time {
@@ -348,6 +348,7 @@
       display: inline-flex;
       gap: 24px;
       animation: marqueeScroll 28s linear infinite;
+      will-change: transform;
     }
     .marquee-strip:hover .marquee-track {
       animation-play-state: paused;
@@ -436,6 +437,7 @@
       width: max-content;
       padding-left: 22px;
       animation: newsFlowRTL 34s linear infinite;
+      will-change: transform;
     }
     .news-ticker-viewport:hover .news-ticker-track {
       animation-play-state: paused;
@@ -1051,7 +1053,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
+      padding: 10px;
+      text-align: center;
       background:
         radial-gradient(circle at 20% 25%, rgba(255, 216, 59, 0.35), transparent 45%),
         radial-gradient(circle at 80% 75%, rgba(72, 219, 251, 0.35), transparent 45%),
@@ -1059,21 +1063,21 @@
       color: var(--yellow);
     }
     .secret-q-mark {
-      font-size: 2.1rem;
+      font-size: 1.65rem;
       font-weight: 900;
-      line-height: 1;
+      line-height: 1.1;
       background: var(--yellow);
       color: var(--black);
       border: 3px solid var(--black);
       box-shadow: 3px 3px 0 var(--red);
-      padding: 5px 15px;
-      transform: rotate(-3deg);
+      padding: 4px 12px;
+      transform: rotate(-2deg);
     }
     .secret-q-sub {
       font-size: 0.7rem;
       font-weight: 900;
       color: #ffffff;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
     }
 
     .app-info {
@@ -1407,10 +1411,10 @@
     .nav-dot:hover::after { opacity: 1; }
 
     .brutal-reveal {
-      opacity: 0; transform: translateY(20px) scale(0.99);
-      transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.32s ease, transform 0.32s ease;
     }
-    .brutal-reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+    .brutal-reveal.visible { opacity: 1; transform: translateY(0); }
 
     @media (max-width: 992px) {
       body { padding-bottom: 58px; }
@@ -1590,13 +1594,14 @@
     <div class="news-ticker-viewport" aria-label="뉴스 흐르는 피드">
       <div class="news-ticker-track">
 
-        <!-- 뉴스 카드 1: 보안뉴스 카이스트 안보융합원 공모전 우수상 -->
+        <!-- 뉴스 카드 1 -->
         <article class="news-long-box">
           <div class="news-thumb-panel" data-news-zoom-src="https://www.boannews.com/media/upFiles2/2025/09/147602_01.jpg" data-news-zoom-title="보안뉴스 · 카이스트 안보융합원 공모전 시상식 미리보기">
             <span class="news-thumb-badge">BOANNEWS</span>
             <img
               src="https://www.boannews.com/media/upFiles2/2025/09/147602_01.jpg"
               alt="보안뉴스 카이스트 안보융합원 공모전 기사 사진 미리보기"
+              loading="lazy"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             >
             <div class="news-thumb-fallback" style="display:none;">
@@ -1626,7 +1631,7 @@
           </div>
         </article>
 
-        <!-- 뉴스 카드 2: 11월 28일 사서교사 임용시험 가상 인터뷰 -->
+        <!-- 뉴스 카드 2 -->
         <article class="news-long-box">
           <div class="news-thumb-panel interview-panel">
             <div style="display:flex;justify-content:space-between;align-items:center;">
@@ -1661,13 +1666,14 @@
           </div>
         </article>
 
-        <!-- 무한 루프용 복제 세트 (끊김 없는 연속 스크롤) -->
+        <!-- 무한 루프용 복제 세트 -->
         <article class="news-long-box" aria-hidden="true">
           <div class="news-thumb-panel" data-news-zoom-src="https://www.boannews.com/media/upFiles2/2025/09/147602_01.jpg" data-news-zoom-title="보안뉴스 · 카이스트 안보융합원 공모전 시상식 미리보기">
             <span class="news-thumb-badge">BOANNEWS</span>
             <img
               src="https://www.boannews.com/media/upFiles2/2025/09/147602_01.jpg"
               alt="보안뉴스 카이스트 안보융합원 공모전 기사 사진 미리보기"
+              loading="lazy"
               onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             >
             <div class="news-thumb-fallback" style="display:none;">
@@ -1932,7 +1938,7 @@
         <details>
           <summary>논문 본문 미리보기 (클릭하여 펼치기)</summary>
           <div class="pdf-container">
-            <iframe src="소논문_202300133_문태양.pdf" title="학술 소논문 PDF 미리보기" allowfullscreen></iframe>
+            <iframe data-lazy-src="소논문_202300133_문태양.pdf" title="학술 소논문 PDF 미리보기"></iframe>
           </div>
         </details>
       </article>
@@ -1964,7 +1970,7 @@
         </div>
         <div class="app-result-status">
           <span id="appVisibleStatus">표시 중인 프로젝트: 28 / 28개</span>
-          <span>카드 상단 파일명 태그 및 우측 QR 버튼으로 모바일 즉시 연결 가능</span>
+          <span>미리보기는 화면 접근 시 순차 로드되어 초기·스크롤 속도를 유지합니다</span>
         </div>
       </div>
 
@@ -1977,7 +1983,7 @@
             <span class="slot-file-tag">todo.html</span>
           </div>
           <a href="todo.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="todo.html" title="오늘의 할 일 관리 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="todo.html" title="오늘의 할 일 관리 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2001,7 +2007,7 @@
             <span class="slot-file-tag">stamp.html</span>
           </div>
           <a href="stamp.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="stamp.html" title="디지털 도장 생성기 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="stamp.html" title="디지털 도장 생성기 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2025,7 +2031,7 @@
             <span class="slot-file-tag">myeongeon.html</span>
           </div>
           <a href="myeongeon.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="myeongeon.html" title="감정별 명언 추천 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="myeongeon.html" title="감정별 명언 추천 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2049,7 +2055,7 @@
             <span class="slot-file-tag">cardgame.html</span>
           </div>
           <a href="cardgame.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="cardgame.html" title="기억력 짝맞추기 게임 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="cardgame.html" title="기억력 짝맞추기 게임 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2073,7 +2079,7 @@
             <span class="slot-file-tag">libgame.html</span>
           </div>
           <a href="libgame.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="libgame.html" title="도서관 지식 라운지 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="libgame.html" title="도서관 지식 라운지 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2097,7 +2103,7 @@
             <span class="slot-file-tag">2d-viewer.html</span>
           </div>
           <a href="2d-viewer.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="2d-viewer.html" title="평면도형 학습 도구 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="2d-viewer.html" title="평면도형 학습 도구 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2121,7 +2127,7 @@
             <span class="slot-file-tag">3d-viewer.html</span>
           </div>
           <a href="3d-viewer.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="3d-viewer.html" title="입체도형 학습 도구 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="3d-viewer.html" title="입체도형 학습 도구 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2145,7 +2151,7 @@
             <span class="slot-file-tag">literacy.html</span>
           </div>
           <a href="literacy.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="literacy.html" title="디지털 리터러시 다각형 차트 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="literacy.html" title="디지털 리터러시 다각형 차트 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2169,7 +2175,7 @@
             <span class="slot-file-tag">dice.html</span>
           </div>
           <a href="dice.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="dice.html" title="3D 주사위 시뮬레이터 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="dice.html" title="3D 주사위 시뮬레이터 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2193,7 +2199,7 @@
             <span class="slot-file-tag">clockgame.html</span>
           </div>
           <a href="clockgame.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="clockgame.html" title="시계 읽기 연습 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="clockgame.html" title="시계 읽기 연습 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2217,7 +2223,7 @@
             <span class="slot-file-tag">aicatch.html</span>
           </div>
           <a href="aicatch.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="aicatch.html" title="AI 캐치마인드 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="aicatch.html" title="AI 캐치마인드 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2241,7 +2247,7 @@
             <span class="slot-file-tag">kkfood.html</span>
           </div>
           <a href="kkfood.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="kkfood.html" title="AI 칼로리 자동 계산 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="kkfood.html" title="AI 칼로리 자동 계산 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2265,7 +2271,7 @@
             <span class="slot-file-tag">phycheck.html</span>
           </div>
           <a href="phycheck.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="phycheck.html" title="운동 체크리스트 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="phycheck.html" title="운동 체크리스트 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2290,7 +2296,7 @@
             <span class="slot-file-tag">mymoney.html</span>
           </div>
           <a href="mymoney.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="mymoney.html" title="영수증 정리도우미 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="mymoney.html" title="영수증 정리도우미 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2314,7 +2320,7 @@
             <span class="slot-file-tag">ggb.html</span>
           </div>
           <a href="ggb.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="ggb.html" title="지출관리 가계부 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="ggb.html" title="지출관리 가계부 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2338,7 +2344,7 @@
             <span class="slot-file-tag">birthday.html</span>
           </div>
           <a href="birthday.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="birthday.html" title="학급 생일 관리 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="birthday.html" title="학급 생일 관리 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2362,7 +2368,7 @@
             <span class="slot-file-tag">uche.html</span>
           </div>
           <a href="uche.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="uche.html" title="비밀 우체통 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="uche.html" title="비밀 우체통 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2386,7 +2392,7 @@
             <span class="slot-file-tag">gamiart.html</span>
           </div>
           <a href="gamiart.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="gamiart.html" title="R.E.P.O. 멀티플레이 3D 작품 전시관 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="gamiart.html" title="R.E.P.O. 멀티플레이 3D 작품 전시관 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2410,7 +2416,7 @@
             <span class="slot-file-tag">jang.html</span>
           </div>
           <a href="jang.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="jang.html" title="K-에듀파인 반 단위 스마트 행정지원 포털 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="jang.html" title="K-에듀파인 반 단위 스마트 행정지원 포털 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2434,7 +2440,7 @@
             <span class="slot-file-tag">tshirt.html</span>
           </div>
           <a href="tshirt.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="tshirt.html" title="단체 티셔츠 사이즈 조사 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="tshirt.html" title="단체 티셔츠 사이즈 조사 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2458,7 +2464,7 @@
             <span class="slot-file-tag">surveyindex.html</span>
           </div>
           <a href="surveyindex.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="surveyindex.html" title="나의 활동 성향 알아보기 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="surveyindex.html" title="나의 활동 성향 알아보기 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2482,7 +2488,7 @@
             <span class="slot-file-tag">allimi.html</span>
           </div>
           <a href="allimi.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="allimi.html" title="우리반 스마트 학급 게시판 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="allimi.html" title="우리반 스마트 학급 게시판 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2506,7 +2512,7 @@
             <span class="slot-file-tag">bosang.html</span>
           </div>
           <a href="bosang.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="bosang.html" title="디지털 학급 보상 상점 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="bosang.html" title="디지털 학급 보상 상점 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2530,7 +2536,7 @@
             <span class="slot-file-tag">keep.html</span>
           </div>
           <a href="keep.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="keep.html" title="구글 킵 활용 학생 생활기록 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="keep.html" title="구글 킵 활용 학생 생활기록 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2554,7 +2560,7 @@
             <span class="slot-file-tag">dokhae.html</span>
           </div>
           <a href="dokhae.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="dokhae.html" title="맞춤형 독해 지원 웹 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="dokhae.html" title="맞춤형 독해 지원 웹 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2578,7 +2584,7 @@
             <span class="slot-file-tag">sikdan.html</span>
           </div>
           <a href="sikdan.html" target="_blank" rel="noopener noreferrer" class="mockup-window">
-            <iframe src="sikdan.html" title="맞춤 식단·장보기 목록 앱 미리보기" allow="autoplay 'none'" tabindex="-1" loading="lazy"></iframe>
+            <iframe data-lazy-src="sikdan.html" title="맞춤 식단·장보기 목록 앱 미리보기" allow="autoplay 'none'" tabindex="-1"></iframe>
             <span class="mockup-hover-badge">LIVE PREVIEW &nearr;</span>
           </a>
           <div class="app-info">
@@ -2603,8 +2609,8 @@
           </div>
           <div class="mockup-window">
             <div class="secret-preview-box">
-              <span class="secret-q-mark">?</span>
-              <span class="secret-q-sub">SECRET ARCHIVE #01</span>
+              <span class="secret-q-mark">MY-ARCHIVE 95 OS</span>
+              <span class="secret-q-sub">RETRO DESKTOP ARCHIVE HINT</span>
             </div>
           </div>
           <div class="app-info">
@@ -2612,8 +2618,8 @@
               <span class="tech">비밀 프로젝트</span>
               <span class="lab-badge">SECRET #01</span>
             </div>
-            <h3>비밀 프로젝트 01</h3>
-            <p>비공개로 다듬고 있는 실험적 웹 앱 프로젝트입니다. 공개 시점에 맞춰 상세 내용이 열립니다.</p>
+            <h3>MY-ARCHIVE 95 OS</h3>
+            <p>1995년 윈도우 스타일 창·탐색기 감성으로 기록과 프로젝트를 담아내려 준비 중인 실험적 아카이브입니다.</p>
             <div class="app-link-group">
               <span class="app-link-btn" style="opacity:0.65; cursor:default;">비공개 준비 중</span>
             </div>
@@ -2628,8 +2634,8 @@
           </div>
           <div class="mockup-window">
             <div class="secret-preview-box">
-              <span class="secret-q-mark">?</span>
-              <span class="secret-q-sub">SECRET ARCHIVE #02</span>
+              <span class="secret-q-mark">LibTEACHER_plus</span>
+              <span class="secret-q-sub">LIBRARY &amp; TEACHING WORKFLOW HINT</span>
             </div>
           </div>
           <div class="app-info">
@@ -2637,8 +2643,8 @@
               <span class="tech">비밀 프로젝트</span>
               <span class="lab-badge">SECRET #02</span>
             </div>
-            <h3>비밀 프로젝트 02</h3>
-            <p>다음 업데이트를 위해 준비 중인 두 번째 비밀 프로젝트입니다. 곧 새로운 기능으로 찾아옵니다.</p>
+            <h3>LibTEACHER_plus</h3>
+            <p>사서교사 관점의 자료 큐레이션, 정보활용교육 및 독서·수업 운영 흐름을 확장하기 위해 다듬고 있는 프로젝트입니다.</p>
             <div class="app-link-group">
               <span class="app-link-btn" style="opacity:0.65; cursor:default;">비공개 준비 중</span>
             </div>
@@ -2884,13 +2890,65 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    document.querySelectorAll('.mockup-window iframe').forEach((iframe) => {
-      iframe.addEventListener('load', () => silencePreviewIframe(iframe));
+    // 지연 로딩 iframe: 화면에 가까워질 때 순차 로드 (초기·스크롤 부하 완화)
+    const lazyIframes = Array.from(document.querySelectorAll('iframe[data-lazy-src]'));
+    let lazyQueue = [];
+    let isDrainingLazy = false;
+
+    function drainLazyQueue() {
+      if (isDrainingLazy) return;
+      isDrainingLazy = true;
+
+      function step() {
+        const next = lazyQueue.shift();
+        if (!next) {
+          isDrainingLazy = false;
+          return;
+        }
+        const src = next.getAttribute('data-lazy-src');
+        if (src && !next.getAttribute('src')) {
+          next.setAttribute('src', src);
+          next.addEventListener('load', () => silencePreviewIframe(next), { once: true });
+        }
+        setTimeout(step, 90);
+      }
+
+      step();
+    }
+
+    const iframeObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        iframeObserver.unobserve(el);
+        if (!el.getAttribute('src') && el.getAttribute('data-lazy-src')) {
+          lazyQueue.push(el);
+          drainLazyQueue();
+        }
+      });
+    }, { rootMargin: '260px 0px', threshold: 0.01 });
+
+    lazyIframes.forEach((frame) => {
+      // PDF는 <details>를 열 때만 로드
+      if (!frame.closest('details')) {
+        iframeObserver.observe(frame);
+      }
     });
 
-    // 실시간 시계 + 상단 스크롤 진행 게이지
+    document.querySelectorAll('details').forEach((det) => {
+      det.addEventListener('toggle', () => {
+        if (!det.open) return;
+        const pdfFrame = det.querySelector('iframe[data-lazy-src]');
+        if (pdfFrame && !pdfFrame.getAttribute('src')) {
+          pdfFrame.setAttribute('src', pdfFrame.getAttribute('data-lazy-src'));
+        }
+      }, { once: true });
+    });
+
+    // 실시간 시계 + rAF 기반 상단 스크롤 진행 게이지
     const timeDisplay = document.getElementById('currentTimeDisplay');
     const progressFill = document.getElementById('scrollProgressFill');
+    let rafScrollId = null;
 
     function updateClock() {
       const now = new Date();
@@ -2907,13 +2965,18 @@
     window.addEventListener('resize', updateClock, { passive: true });
 
     function updateScrollProgress() {
+      rafScrollId = null;
       const docEl = document.documentElement;
       const maxScroll = docEl.scrollHeight - docEl.clientHeight;
       const pct = maxScroll > 0 ? Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100)) : 0;
       progressFill.style.width = `${pct.toFixed(1)}%`;
     }
     updateScrollProgress();
-    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (!rafScrollId) {
+        rafScrollId = requestAnimationFrame(updateScrollProgress);
+      }
+    }, { passive: true });
 
     // 음악 프롬프트 & 토글
     document.getElementById('musicYesBtn')?.addEventListener('click', () => applyMusicPreference(true));
@@ -2946,19 +3009,17 @@
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.08 });
+    }, { threshold: 0.06 });
     revealElements.forEach(el => revealObserver.observe(el));
 
     // 우측/하단 네비게이션 도트 스크롤 스파이
     const sections = document.querySelectorAll('.scroll-section');
     const navDots = document.querySelectorAll('.nav-dot');
-    let sectionRatios = {};
+    const sectionRatios = {};
+    let rafSpyId = null;
 
-    const spyObserver = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        sectionRatios[entry.target.id] = entry.intersectionRatio;
-      });
-
+    function applySpyHighlight() {
+      rafSpyId = null;
       let activeId = 'intro';
       let maxRatio = 0;
       for (const [id, ratio] of Object.entries(sectionRatios)) {
@@ -2967,13 +3028,21 @@
           activeId = id;
         }
       }
-
       if (maxRatio > 0) {
         navDots.forEach(dot => {
           dot.classList.toggle('active', dot.dataset.target === activeId);
         });
       }
-    }, { threshold: Array.from({ length: 21 }, (_, i) => i * 0.05) });
+    }
+
+    const spyObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        sectionRatios[entry.target.id] = entry.intersectionRatio;
+      });
+      if (!rafSpyId) {
+        rafSpyId = requestAnimationFrame(applySpyHighlight);
+      }
+    }, { threshold: [0, 0.15, 0.35, 0.55, 0.75, 1] });
 
     sections.forEach(sec => spyObserver.observe(sec));
 
@@ -3092,7 +3161,6 @@
       });
     });
 
-    // 뉴스 기사 사진 미리보기 클릭 시 라이트박스 오픈
     document.querySelectorAll('[data-news-zoom-src]').forEach(panel => {
       panel.addEventListener('click', () => {
         const imgEl = panel.querySelector('img');
@@ -3249,10 +3317,14 @@
       if (e.target === qrConnectModal) closeQrModal();
     });
 
-    // 웹 앱 카테고리 필터 + 실시간 키워드 검색 통합
+    // 웹 앱 카테고리 필터 + 검색 텍스트 캐싱
     const filterBtns = document.querySelectorAll('#appFilterBar .app-filter-btn');
     const searchInput = document.getElementById('appSearchInput');
-    const appCards = document.querySelectorAll('#appGrid .app-card');
+    const appCards = Array.from(document.querySelectorAll('#appGrid .app-card')).map(card => ({
+      el: card,
+      cat: card.dataset.cat,
+      searchText: card.textContent.toLowerCase()
+    }));
     const visibleStatusEl = document.getElementById('appVisibleStatus');
     const emptyFilterBox = document.getElementById('emptyFilterBox');
     let activeCatFilter = 'all';
@@ -3261,13 +3333,12 @@
       const keyword = searchInput.value.trim().toLowerCase();
       let visibleCount = 0;
 
-      appCards.forEach(card => {
-        const matchCat = (activeCatFilter === 'all' || card.dataset.cat === activeCatFilter);
-        const cardText = card.textContent.toLowerCase();
-        const matchKeyword = (!keyword || cardText.includes(keyword));
+      appCards.forEach(item => {
+        const matchCat = (activeCatFilter === 'all' || item.cat === activeCatFilter);
+        const matchKeyword = (!keyword || item.searchText.includes(keyword));
         const show = matchCat && matchKeyword;
 
-        card.classList.toggle('is-filtered-out', !show);
+        item.el.classList.toggle('is-filtered-out', !show);
         if (show) visibleCount++;
       });
 
@@ -3286,7 +3357,7 @@
 
     searchInput.addEventListener('input', filterAppCards);
 
-    // 키보드 단축키 (ESC 모달 닫기, / 검색 포커스, 라이트박스 좌우 화살표)
+    // 키보드 단축키
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (lightboxModal.classList.contains('open')) closeLightbox();
