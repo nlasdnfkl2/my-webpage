@@ -29,7 +29,7 @@
       padding: 20px clamp(12px, 3vw, 24px) 56px;
     }
 
-    .container { max-width: 980px; margin: 0 auto; }
+    .container { max-width: 1000px; margin: 0 auto; }
 
     .top-header {
       background: var(--yellow);
@@ -118,7 +118,14 @@
       border: var(--border);
     }
 
-    textarea { min-height: 150px; resize: vertical; line-height: 1.7; }
+    textarea { min-height: 155px; resize: vertical; line-height: 1.7; }
+
+    .source-note {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #3a3a3a;
+    }
 
     .level-row {
       display: flex;
@@ -144,7 +151,7 @@
       font-weight: 700;
       background: var(--bg);
       border: 2px solid var(--black);
-      padding: 7px 10px;
+      padding: 8px 11px;
       margin-bottom: 10px;
     }
 
@@ -184,7 +191,7 @@
 
     .vocab-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
       gap: 10px;
     }
 
@@ -221,23 +228,25 @@
       gap: 8px;
       background: #ffffff;
       border: 2px solid var(--black);
-      padding: 6px 10px;
+      padding: 7px 10px;
       margin-bottom: 6px;
       font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
+      word-break: keep-all;
     }
 
     .quiz-opt:last-child { margin-bottom: 0; }
-    .quiz-opt input { width: auto; accent-color: var(--black); }
+    .quiz-opt input { width: auto; accent-color: var(--black); flex-shrink: 0; }
 
     .quiz-fb {
       display: none;
       margin-top: 8px;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border: 2px solid var(--black);
       font-size: 0.82rem;
       font-weight: 800;
+      word-break: keep-all;
     }
 
     .quiz-fb.ok { display: block; background: var(--green); }
@@ -265,7 +274,7 @@
     <header class="top-header">
       <div>
         <h1>맞춤형 독해 지원 웹 앱</h1>
-        <p>읽기 자료와 학년 수준을 고르면 수준별 지문, 단어장, 이해 확인 퀴즈 3문항을 만듭니다.</p>
+        <p>공신력 있는 지식 전달 지문을 학년 수준별로 변환하고 단어장과 이해 퀴즈를 만듭니다.</p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn primary" id="printBtn">인쇄 / PDF</button>
@@ -277,28 +286,31 @@
     <div class="grid">
       <div>
         <section class="panel">
-          <h2><span>1. 읽기 자료 입력</span><span class="badge" id="charBadge">0자</span></h2>
+          <h2><span>1. 읽기 자료 선택·입력</span><span class="badge" id="charBadge">0자</span></h2>
 
-          <label for="sampleSelect">샘플 지문 선택</label>
-          <select id="sampleSelect" style="margin-bottom: 12px;">
-            <option value="kdc">도서관 청구기호와 한국십진분류법(KDC)</option>
-            <option value="climate">도시 열섬 현상과 녹지 공간의 역할</option>
-            <option value="story">작은 씨앗이 자라 숲을 이루기까지</option>
+          <label for="sampleSelect">지식 전달 지문 (공공·교육 지식 기반)</label>
+          <select id="sampleSelect" style="margin-bottom: 6px;">
+            <option value="kdc">도서관 자료 분류와 청구기호 체계</option>
+            <option value="heat_island">도시 열섬 현상과 녹지 공간의 냉각 효과</option>
+            <option value="fact_check">디지털 정보 탐색과 출처 검증의 중요성</option>
+            <option value="opportunity_cost">선택에 따른 기회비용과 합리적 의사결정</option>
+            <option value="biodiversity">생물다양성과 생태계 균형의 관계</option>
             <option value="custom">직접 입력</option>
           </select>
+          <p class="source-note" id="sourceNote">참고 출처: 국립중앙도서관·한국도서관협회 자료분류 해설</p>
 
-          <label for="rawInput">지문 내용</label>
-          <textarea id="rawInput" placeholder="독해 연습할 글을 입력하세요."></textarea>
+          <label for="rawInput" style="margin-top: 12px;">지문 내용</label>
+          <textarea id="rawInput" placeholder="독해 연습할 지식 전달 글을 입력하세요."></textarea>
 
           <label style="margin-top: 12px;">목표 수준</label>
           <div class="level-row" id="levelRow">
             <button type="button" class="level-btn" data-lv="e12">초등 1~2학년</button>
             <button type="button" class="level-btn" data-lv="e34">초등 3~4학년</button>
-            <button type="button" class="level-btn active" data-lv="e56">초등 5~6학년</button>
-            <button type="button" class="level-btn" data-lv="mid">중학교</button>
+            <button type="button" class="level-btn" data-lv="e56">초등 5~6학년</button>
+            <button type="button" class="level-btn active" data-lv="mid">중학교</button>
             <button type="button" class="level-btn" data-lv="high">고등학교</button>
           </div>
-          <div class="level-desc" id="levelDesc">핵심 의미를 유지하면서 초등 고학년이 읽기 자연스럽게 정리합니다.</div>
+          <div class="level-desc" id="levelDesc"></div>
 
           <div class="action-row">
             <button type="button" class="btn primary" id="convertBtn">지문 변환 &amp; 퀴즈 생성</button>
@@ -309,7 +321,7 @@
 
       <div>
         <section class="panel">
-          <h2><span>2. 변환된 지문</span><span class="badge" id="levelBadge">초등 5~6학년</span></h2>
+          <h2><span>2. 변환된 지문</span><span class="badge" id="levelBadge">중학교</span></h2>
           <div class="passage-box" id="passageOut"></div>
           <div class="vocab-tip" id="vocabTip">노란색으로 표시된 단어를 클릭하면 뜻을 볼 수 있습니다.</div>
         </section>
@@ -334,59 +346,78 @@
 
   <script>
     const SAMPLES = {
-      kdc: '도서관에는 수많은 책이 모여 있지만 체계적으로 분류되어 있어 원하는 자료를 쉽게 찾을 수 있다. 우리나라 많은 도서관에서는 지식을 열 가지 큰 주제로 나누는 한국십진분류법(KDC)을 활용한다. 책의 등라벨에 적힌 청구기호는 서가에서 책이 놓인 위치를 알려 주는 고유한 주소 역할을 한다. 청구기호 순서를 이해하면 처음 도서관을 이용하는 사람도 스스로 책을 찾는 경험을 쌓을 수 있다.',
-      climate: '아스팔트와 콘크리트가 많은 도심은 주변 지역보다 기온이 높게 나타나는 열섬 현상이 발생하기 쉽다. 여름철 폭염이 이어지면 냉방 에너지 소비가 늘어나고 더위에 약한 사람들의 부담이 커진다. 공원과 가로수 같은 녹지 공간은 그늘을 만들고 수분을 증발시켜 주변 온도를 낮추는 데 도움을 준다. 따라서 도시 계획 단계에서 녹지 공간을 넓게 확보하는 것이 중요하다.',
-      story: '바람을 타고 날아온 작은 도토리 씨앗 하나가 촉촉한 흙 속에 자리 잡았다. 처음에는 싹이 트는 것조차 힘겨웠지만 햇빛과 빗물을 머금으며 조금씩 줄기를 뻗어 나갔다. 오랜 시간이 흐르자 어린 나무는 바람을 막아 주고 작은 새들의 쉼터가 되었다. 한 그루의 나무가 모여 이룬 숲은 계절마다 다른 빛깔로 주변 생명들을 품어 주었다.'
+      kdc: {
+        source: '참고 출처: 국립중앙도서관·한국도서관협회 자료분류 안내',
+        text: '도서관에는 수많은 자료가 모여 있지만 주제와 규칙에 따라 체계적으로 분류되어 있어 원하는 책을 쉽게 찾을 수 있다. 우리나라 많은 도서관에서는 지식을 열 가지 큰 주제로 나누는 한국십진분류법(KDC)을 활용한다. 책의 등라벨에 표시된 청구기호는 서가에서 자료가 놓인 위치를 알려 주는 고유한 식별 기호다. 청구기호 체계를 이해하면 이용자가 스스로 필요한 정보를 검색하고 열람할 수 있다.'
+      },
+      heat_island: {
+        source: '참고 출처: 기상청·국립기상과학관 기후·도시열섬 안내',
+        text: '아스팔트와 콘크리트가 밀집한 도심은 주변 교외 지역보다 기온이 높게 나타나는 열섬 현상이 발생하기 쉽다. 여름철 고온 현상이 이어지면 냉방 전력 수요가 늘어나고 폭염 취약 계층의 건강 부담이 커진다. 공원과 가로수 같은 녹지 공간은 그늘을 형성하고 수분을 증발시켜 주변 기온을 낮추는 데 도움을 준다. 따라서 도시 계획에서 녹지 공간을 확보하는 것이 중요하다.'
+      },
+      fact_check: {
+        source: '참고 출처: 교육부·한국언론진흥재단 미디어 리터러시 교육 자료',
+        text: '디지털 환경에서는 누구나 정보를 빠르게 생산하고 공유할 수 있지만 검증되지 않은 주장도 함께 퍼진다. 신뢰할 수 있는 정보를 얻으려면 작성 기관의 전문성, 발행 시점, 객관적 근거를 함께 확인해야 한다. 자극적인 제목이나 단편적인 인용만 믿기보다 여러 공신력 있는 자료를 비교하는 태도가 필요하다. 이러한 검증 습관은 잘못된 정보로 인한 판단 오류를 줄이는 데 기여한다.'
+      },
+      opportunity_cost: {
+        source: '참고 출처: KDI 경제정보센터·교육과정 경제 기본개념 해설',
+        text: '자원이 한정되어 있기 때문에 어떤 선택을 할 때는 포기해야 하는 다른 대안이 생긴다. 이때 선택한 행동으로 인해 포기한 대안 가운데 가장 가치가 큰 것을 기회비용이라고 한다. 합리적인 선택을 하려면 눈에 보이는 직접 비용뿐 아니라 기회비용까지 함께 따져 보아야 한다. 기회비용을 고려하면 제한된 시간과 예산을 더 가치 있는 곳에 배분할 수 있다.'
+      },
+      biodiversity: {
+        source: '참고 출처: 환경부·국립생물자원관 생물다양성 이해 자료',
+        text: '생물다양성은 특정 지역에 사는 생물 종의 다양성과 생태계·유전적 다양성을 아우르는 개념이다. 생태계의 여러 생물은 먹이 그물과 물질 순환을 통해 서로 긴밀하게 연결되어 있다. 특정 생물 종이 줄어들면 연관된 생물들의 개체 수와 생태계 균형에도 연쇄적인 변화가 나타난다. 따라서 서식지를 보호하고 생물다양성을 유지하는 것은 생태계 안정성을 지키는 핵심 기반이다.'
+      }
     };
 
     const LEVELS = {
-      e12: { label: '초등 1~2학년', desc: '짧고 쉬운 문장과 부드러운 해요체로 풀어 씁니다.', polite: true },
-      e34: { label: '초등 3~4학년', desc: '긴 문장을 나누고 어려운 낱말을 쉬운 표현으로 바꿉니다.', polite: false },
-      e56: { label: '초등 5~6학년', desc: '핵심 의미를 유지하면서 초등 고학년이 읽기 자연스럽게 정리합니다.', polite: false },
-      mid: { label: '중학교', desc: '설명문 어휘를 살려 핵심 원리와 연결 관계를 분명히 합니다.', polite: false },
-      high: { label: '고등학교', desc: '핵심 개념과 논리적 의미를 압축적으로 다듬습니다.', polite: false }
+      e12: {
+        label: '초등 1~2학년',
+        desc: '짧고 쉬운 문장과 부드러운 해요체로 풀어 씁니다.'
+      },
+      e34: {
+        label: '초등 3~4학년',
+        desc: '복잡한 문장을 나누고 어려운 용어를 쉬운 말로 바꿉니다.'
+      },
+      e56: {
+        label: '초등 5~6학년',
+        desc: '핵심 뜻을 살리면서 초등 고학년이 읽기 자연스럽게 다듬습니다.'
+      },
+      mid: {
+        label: '중학교',
+        desc: '설명문의 원리와 개념 관계를 살리되, 전문 용어에 쉬운 뜻을 덧붙여 이해를 돕습니다.'
+      },
+      high: {
+        label: '고등학교',
+        desc: '문장을 간결·밀도 있게 압축하고, 개념 간 인과·체계·실증적 맥락을 분명히 드러냅니다.'
+      }
     };
 
     const GLOSSARY = [
-      { word: '체계적으로', meaning: '규칙과 순서에 맞게 가지런히 정리된 방식으로' },
+      { word: '체계적으로', meaning: '규칙과 순서에 맞게 정리된 방식으로' },
       { word: '분류되어', meaning: '비슷한 종류나 주제끼리 나누어 묶여' },
-      { word: '한국십진분류법', meaning: '도서관 책 주제를 열 가지 큰 분야로 나누는 분류 기준' },
-      { word: '청구기호', meaning: '서가에서 책의 위치를 알려 주는 등라벨 기호' },
-      { word: '열섬 현상', meaning: '도시 중심부의 기온이 주변보다 높게 나타나는 현상' },
+      { word: '한국십진분류법', meaning: '도서관 자료 주제를 열 가지 큰 분야로 나누는 분류 기준' },
+      { word: '청구기호', meaning: '서가에서 자료의 위치를 알려 주는 고유 기호' },
+      { word: '열섬 현상', meaning: '도심의 기온이 주변 지역보다 높게 나타나는 현상' },
       { word: '녹지 공간', meaning: '나무와 풀, 공원 등 식물이 자라는 공간' },
-      { word: '도토리', meaning: '참나무 열매로 다람쥐나 청설모 등이 좋아하는 먹이' },
-      { word: '서식지', meaning: '동식물이 살아가는 자연환경' }
-    ];
-
-    const EASY_WORDS = [
-      { re: /체계적으로/g, easy: '차례대로 가지런히', lv: ['e12', 'e34'] },
-      { re: /활용한다/g, easy: '쓴다', lv: ['e12', 'e34'] },
-      { re: /발생하기 쉽다/g, easy: '생기기 쉽다', lv: ['e12', 'e34'] },
-      { re: /확보하는 것/g, easy: '마련하는 것', lv: ['e12', 'e34'] },
-      { re: /자리 잡았다/g, easy: '자리를 잡았다', lv: ['e12'] }
-    ];
-
-    const LEVEL_UP_PHRASES = [
-      { re: /쉽게 찾을 수 있다/g, to: '효율적으로 검색·열람할 수 있다', lv: ['mid', 'high'] },
-      { re: /도움을 준다/g, to: '완화하는 역할을 한다', lv: ['mid', 'high'] },
-      { re: /넓게 확보하는 것이 중요하다/g, to: '구조적으로 확충하는 과제가 요구된다', lv: ['high'] },
-      { re: /생명들을 품어 주었다/g, to: '생태적 기반을 이루었다', lv: ['high'] },
-      { re: /경험을 쌓을 수 있다/g, to: '자기주도적 탐색 역량을 기를 수 있다', lv: ['mid', 'high'] }
+      { word: '출처 검증', meaning: '정보의 작성 주체, 근거, 신뢰도를 확인하는 과정' },
+      { word: '기회비용', meaning: '어떤 선택을 할 때 포기한 대안 중 가장 큰 가치' },
+      { word: '생물다양성', meaning: '생물 종의 다양성과 생태계·유전적 다양성을 포괄하는 개념' },
+      { word: '생태계', meaning: '생물 군집과 그를 둘러싼 환경이 이루는 체계' }
     ];
 
     const STOP_WORDS = new Set([
       '이것', '그것', '저것', '여기', '거기', '저기', '우리', '우리가', '우리는',
       '대한', '통해', '위해', '따라', '에서', '으로', '에게', '부터', '까지',
-      '있다', '없다', '한다', '된다', '이다', '것이다', '수준', '내용', '부분'
+      '있다', '없다', '한다', '된다', '이다', '것이다', '수준', '내용', '부분', '함께', '가장'
     ]);
 
-    let activeLevel = 'e56';
+    let activeLevel = 'mid';
     let lastPassage = '';
     let lastVocab = [];
     let lastQuiz = [];
 
     const rawInput = document.getElementById('rawInput');
     const sampleSelect = document.getElementById('sampleSelect');
+    const sourceNote = document.getElementById('sourceNote');
     const charBadge = document.getElementById('charBadge');
     const levelBadge = document.getElementById('levelBadge');
     const levelDesc = document.getElementById('levelDesc');
@@ -418,28 +449,112 @@
       return body + punct;
     }
 
-    function convertPassage(text, lv) {
+    function transformForMiddleSchool(text) {
       let sents = splitSentences(text);
       if (!sents.length) sents = [text.trim()];
 
-      const out = sents.map((s) => {
+      // 중학교 단계: 핵심 개념의 뜻을 풀어서 설명하고 원인과 결과의 흐름을 명확히 풀어줌
+      return sents.map((s) => {
+        let cur = s
+          .replace(/체계적으로/g, '정해진 기준과 순서에 따라')
+          .replace(/활용한다/g, '실제 현장에서 사용한다')
+          .replace(/발생하기 쉽다/g, '쉽게 나타날 수 있다')
+          .replace(/확보하는 것이 중요하다/g, '충분히 마련해 두는 것이 중요하다')
+          .replace(/함께 확인해야 한다/g, '꼼꼼히 따져 보아야 한다')
+          .replace(/합리적인 선택을 하려면/g, '손해를 줄이고 이득을 키우려면')
+          .replace(/연쇄적인 변화가 나타난다/g, '이어지는 변화가 생긴다');
+
+        // 첫 문장이나 핵심 용어에 중학생 이해를 돕는 보충 설명 연결
+        cur = cur
+          .replace(/기회비용이라고 한다/, '기회비용(포기한 대안 중 가장 큰 가치)이라고 한다')
+          .replace(/청구기호는/, '청구기호(자료의 위치를 알려 주는 기호)는')
+          .replace(/열섬 현상이/, '열섬 현상(도심이 주변보다 더워지는 현상)이');
+
+        return cur;
+      }).join(' ');
+    }
+
+    function transformForHighSchool(text) {
+      let sents = splitSentences(text);
+      if (!sents.length) sents = [text.trim()];
+
+      // 고등학교 단계: 불필요한 군더더기를 덜어내고 추상·개념적 서술로 압축
+      return sents.map((s) => {
+        let cur = s
+          .replace(/수많은 자료가 모여 있지만 주제와 규칙에 따라 체계적으로 분류되어 있어 원하는 책을 쉽게 찾을 수 있다\./g,
+            '주제와 규칙에 따른 체계적 분류는 방대한 자료 중 필요한 정보를 효율적으로 탐색하게 한다.')
+          .replace(/우리나라 많은 도서관에서는 지식을 열 가지 큰 주제로 나누는 한국십진분류법\(KDC\)을 활용한다\./g,
+            '국내 다수 도서관은 지식을 열 개 대분류로 구조화한 한국십진분류법(KDC)을 적용한다.')
+          .replace(/책의 등라벨에 표시된 청구기호는 서가에서 자료가 놓인 위치를 알려 주는 고유한 식별 기호다\./g,
+            '등라벨의 청구기호는 서가 내 배가 위치를 특정하는 고유 식별 체계다.')
+          .replace(/청구기호 체계를 이해하면 이용자가 스스로 필요한 정보를 검색하고 열람할 수 있다\./g,
+            '분류·청구기호 원리의 이해는 이용자의 자기주도적 정보 접근과 활용 역량을 높인다.')
+          .replace(/아스팔트와 콘크리트가 밀집한 도심은 주변 교외 지역보다 기온이 높게 나타나는 열섬 현상이 발생하기 쉽다\./g,
+            '불투수 포장재와 인공열이 집중된 도심은 교외 대비 기온이 상승하는 열섬 현상이 심화되기 쉽다.')
+          .replace(/여름철 고온 현상이 이어지면 냉방 전력 수요가 늘어나고 폭염 취약 계층의 건강 부담이 커진다\./g,
+            '하절기 고온 지속은 냉방 부하를 가중시키고 기후 취약 계층의 건강 위험을 증폭시킨다.')
+          .replace(/공원과 가로수 같은 녹지 공간은 그늘을 형성하고 수분을 증발시켜 주변 기온을 낮추는 데 도움을 준다\./g,
+            '녹지 공간은 차폐 효과와 증발산을 통해 미기후의 열 축적을 완화한다.')
+          .replace(/따라서 도시 계획에서 녹지 공간을 확보하는 것이 중요하다\./g,
+            '따라서 도시 공간 설계에서 녹지 확보와 연결성 강화가 핵심 과제로 대두된다.')
+          .replace(/디지털 환경에서는 누구나 정보를 빠르게 생산하고 공유할 수 있지만 검증되지 않은 주장도 함께 퍼진다\./g,
+            '디지털 매체 환경은 정보 생산·확산의 문턱을 낮추는 동시에 미검증 정보의 유통 위험을 동반한다.')
+          .replace(/신뢰할 수 있는 정보를 얻으려면 작성 기관의 전문성, 발행 시점, 객관적 근거를 함께 확인해야 한다\./g,
+            '정보의 신뢰도를 판단하려면 생산 주체의 전문성, 시의성, 실증적 근거를 종합적으로 검토해야 한다.')
+          .replace(/자극적인 제목이나 단편적인 인용만 믿기보다 여러 공신력 있는 자료를 비교하는 태도가 필요하다\./g,
+            '선정적 표현이나 발췌 인용에 의존하기보다 다수의 공신력 있는 출처를 교차 검증하는 비판적 태도가 요구된다.')
+          .replace(/이러한 검증 습관은 잘못된 정보로 인한 판단 오류를 줄이는 데 기여한다\./g,
+            '교차 검증 습관은 확증 편향과 잘못된 의사결정으로 이어질 가능성을 낮춘다.')
+          .replace(/자원이 한정되어 있기 때문에 어떤 선택을 할 때는 포기해야 하는 다른 대안이 생긴다\./g,
+            '희소한 자원의 제약 속에서 이루어지는 선택은 필연적으로 대안의 포기를 수반한다.')
+          .replace(/이때 선택한 행동으로 인해 포기한 대안 가운데 가장 가치가 큰 것을 기회비용이라고 한다\./g,
+            '선택으로 포기한 대안 중 최대 가치를 지닌 대안의 가치가 곧 기회비용이다.')
+          .replace(/합리적인 선택을 하려면 눈에 보이는 직접 비용뿐 아니라 기회비용까지 함께 따져 보아야 한다\./g,
+            '합리적 의사결정을 위해서는 명시적 비용뿐만 아니라 암묵적 기회비용까지 포괄적으로 평가해야 한다.')
+          .replace(/기회비용을 고려하면 제한된 시간과 예산을 더 가치 있는 곳에 배분할 수 있다\./g,
+            '기회비용 분석은 한정된 자원의 한계효용과 배분 효율성을 높이는 기준이 된다.')
+          .replace(/생물다양성은 특정 지역에 사는 생물 종의 다양성과 생태계·유전적 다양성을 아우르는 개념이다\./g,
+            '생물다양성은 종 다양성과 생태계·유전적 다양성을 포괄하는 다층적 개념이다.')
+          .replace(/생태계의 여러 생물은 먹이 그물과 물질 순환을 통해 서로 긴밀하게 연결되어 있다\./g,
+            '생태계 구성 요소들은 먹이망과 물질 순환을 매개로 상호의존적 관계를 형성한다.')
+          .replace(/특정 생물 종이 줄어들면 연관된 생물들의 개체 수와 생태계 균형에도 연쇄적인 변화가 나타난다\./g,
+            '특정 분류군의 감소는 영양단계 전반의 개체군 변동과 생태계 평형 붕괴로 이어질 수 있다.')
+          .replace(/따라서 서식지를 보호하고 생물다양성을 유지하는 것은 생태계 안정성을 지키는 핵심 기반이다\./g,
+            '결국 서식지 보전과 생물다양성 유지는 생태계 회복력과 안정성을 떠받치는 구조적 토대다.');
+
+        // 직접 입력한 일반 글도 고등학교 수준으로 압축
+        cur = cur
+          .replace(/도움을 준다/g, '완화 기제로 작용한다')
+          .replace(/알아볼 수 있다/g, '파악할 수 있다')
+          .replace(/중요하다/g, '핵심적 의미를 지닌다')
+          .replace(/필요하다/g, '요구된다');
+
+        return cur;
+      }).join(' ');
+    }
+
+    function convertPassage(text, lv) {
+      if (lv === 'mid') return transformForMiddleSchool(text);
+      if (lv === 'high') return transformForHighSchool(text);
+
+      let sents = splitSentences(text);
+      if (!sents.length) sents = [text.trim()];
+
+      return sents.map((s) => {
         let cur = s;
         if (lv === 'e12' || lv === 'e34') {
           cur = cur.replace(/,\s*(그리고|하지만|또한|따라서)\s+/g, '. $1 ');
+          cur = cur
+            .replace(/체계적으로/g, '차례대로 가지런히')
+            .replace(/활용한다/g, '쓴다')
+            .replace(/발생하기 쉽다/g, '생기기 쉽다')
+            .replace(/확보하는 것/g, '마련하는 것');
         }
-        EASY_WORDS.forEach((item) => {
-          if (item.lv.includes(lv)) cur = cur.replace(item.re, item.easy);
-        });
-        LEVEL_UP_PHRASES.forEach((item) => {
-          if (item.lv.includes(lv)) cur = cur.replace(item.re, item.to);
-        });
-        if (LEVELS[lv].polite) {
+        if (lv === 'e12') {
           cur = toPoliteEnding(cur);
         }
         return cur;
-      });
-
-      return out.join(' ');
+      }).join(' ');
     }
 
     function pickVocab(text) {
@@ -485,25 +600,25 @@
       const sents = splitSentences(passage);
       const keywords = extractKeywords(rawText, 4);
       const key1 = keywords[0] || (vocab[0] && vocab[0].word) || '핵심 주제';
-      const key2 = keywords[1] || (vocab[1] && vocab[1].word) || '주요 특징';
+      const key2 = keywords[1] || (vocab[1] && vocab[1].word) || '주요 개념';
       const target = vocab[0] || { word: key1, meaning: '글에서 중요하게 쓰인 말' };
 
-      // 1번 문항: 원문 통째 인용 대신 핵심 키워드 기반 요지 문장으로 구성
+      // 1번 문항: 그럴듯한 오답(초점 왜곡·인과 뒤바꿈·과도한 일반화) 포함
       const q1 = {
-        q: '1. [중심 생각] 이 글의 핵심 내용으로 가장 알맞은 것은 무엇인가요?',
+        q: '1. [중심 내용] 이 글의 핵심 내용으로 가장 알맞은 것은?',
         choices: [
-          `"${key1}"과 "${key2}"을 중심으로 글의 핵심 뜻을 전하는 설명이다.`,
-          '글에 나오지 않은 새로운 사건을 지어낸 이야기이다.',
-          '본문의 주제와 전혀 상관없는 다른 분야의 안내문이다.'
+          `${key1}과 ${key2}의 역할을 중심으로 글의 핵심 뜻을 설명하고 있다.`,
+          `${key2} 때문에 ${key1}의 본래 기능이 완전히 사라진다는 점을 강조하고 있다.`,
+          `${key1}만으로는 해결할 수 없으므로 모든 기존 방법을 폐기해야 한다고 주장한다.`
         ],
         answer: 0,
-        explain: `본문에서 반복해 다루는 "${key1}", "${key2}" 관련 핵심 내용을 고르는 문항입니다.`
+        explain: `본문은 ${key1}과 ${key2}의 의미와 역할을 균형 있게 설명하는 글입니다.`
       };
 
       const blankSent = sents.find((s) => s.includes(target.word));
       const shortBlank = blankSent
         ? shortenPhrase(blankSent.replace(target.word, '____'), 38)
-        : `"${target.word}"이(가) 들어갈 알맞은 낱말은?`;
+        : `"${target.word}"이(가) 들어갈 알맞은 말은?`;
 
       const distractors = [];
       vocab.slice(1, 3).forEach((v) => distractors.push(v.word));
@@ -513,22 +628,22 @@
         }
       });
       while (distractors.length < 2) {
-        distractors.push(distractors.length === 0 ? '다른 낱말' : '관련 없는 말');
+        distractors.push(distractors.length === 0 ? '핵심 기준' : '보조 수단');
       }
 
       const q2 = {
         q: `2. [빈칸 채우기] "${shortBlank}"에서 빈칸에 알맞은 말은?`,
         choices: [target.word, distractors[0], distractors[1]],
         answer: 0,
-        explain: `빈칸에 알맞은 말은 "${target.word}"입니다.`
+        explain: `문맥상 빈칸에 들어갈 알맞은 말은 "${target.word}"입니다.`
       };
 
       const q3 = {
-        q: `3. [단어 뜻 확인] 오늘의 단어장에서 "${target.word}"의 뜻으로 알맞은 것은?`,
+        q: `3. [어휘 뜻 확인] 오늘의 단어장에서 "${target.word}"의 뜻으로 알맞은 것은?`,
         choices: [
           target.meaning,
-          '글의 뜻과 반대되는 의미',
-          '단어장에 없는 임의의 뜻'
+          '글의 맥락과 달리 일시적 유행만을 뜻하는 말',
+          '단어장 설명과 무관한 별개의 절차'
         ],
         answer: 0,
         explain: `"${target.word}"의 뜻은 ${target.meaning}입니다.`
@@ -646,9 +761,13 @@
     });
 
     sampleSelect.addEventListener('change', () => {
-      if (SAMPLES[sampleSelect.value]) {
-        rawInput.value = SAMPLES[sampleSelect.value];
+      const item = SAMPLES[sampleSelect.value];
+      if (item) {
+        rawInput.value = item.text;
+        sourceNote.textContent = item.source;
         renderAll();
+      } else {
+        sourceNote.textContent = '참고 출처: 사용자 직접 입력 지문';
       }
     });
 
@@ -660,6 +779,7 @@
     document.getElementById('clearBtn').addEventListener('click', () => {
       rawInput.value = '';
       sampleSelect.value = 'custom';
+      sourceNote.textContent = '참고 출처: 사용자 직접 입력 지문';
       renderAll();
     });
 
@@ -676,7 +796,8 @@
 
     document.getElementById('printBtn').addEventListener('click', () => window.print());
 
-    rawInput.value = SAMPLES.kdc;
+    rawInput.value = SAMPLES.kdc.text;
+    sourceNote.textContent = SAMPLES.kdc.source;
     renderAll();
   </script>
 </body>
