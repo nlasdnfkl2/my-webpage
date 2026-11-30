@@ -332,7 +332,7 @@
       transform: translate(-2px, -2px);
     }
 
-    /* 키네틱 마키 티커 */
+    /* 키네틱 마키 배너 */
     .marquee-strip {
       background: var(--black);
       color: var(--yellow);
@@ -2609,8 +2609,8 @@
           </div>
           <div class="mockup-window">
             <div class="secret-preview-box">
-              <span class="secret-q-mark">MY-ARCHIVE 95 OS</span>
-              <span class="secret-q-sub">RETRO DESKTOP ARCHIVE HINT</span>
+              <span class="secret-q-mark">95년도 레트로와 현재의 만남</span>
+              <span class="secret-q-sub">HIDDEN ARCHIVE CLUE #01</span>
             </div>
           </div>
           <div class="app-info">
@@ -2618,8 +2618,8 @@
               <span class="tech">비밀 프로젝트</span>
               <span class="lab-badge">SECRET #01</span>
             </div>
-            <h3>MY-ARCHIVE 95 OS</h3>
-            <p>1995년 윈도우 스타일 창·탐색기 감성으로 기록과 프로젝트를 담아내려 준비 중인 실험적 아카이브입니다.</p>
+            <h3>95년도 레트로와 현재의 만남</h3>
+            <p>빛바랜 옛 모니터 속 작은 창들이 오늘의 화면 위로 스며들 때 어떤 풍경이 펼쳐질지 조용히 빚어 보고 있습니다.</p>
             <div class="app-link-group">
               <span class="app-link-btn" style="opacity:0.65; cursor:default;">비공개 준비 중</span>
             </div>
@@ -2634,8 +2634,8 @@
           </div>
           <div class="mockup-window">
             <div class="secret-preview-box">
-              <span class="secret-q-mark">LibTEACHER_plus</span>
-              <span class="secret-q-sub">LIBRARY &amp; TEACHING WORKFLOW HINT</span>
+              <span class="secret-q-mark">책장 사이로 번지는 새로운 신호</span>
+              <span class="secret-q-sub">HIDDEN ARCHIVE CLUE #02</span>
             </div>
           </div>
           <div class="app-info">
@@ -2643,8 +2643,8 @@
               <span class="tech">비밀 프로젝트</span>
               <span class="lab-badge">SECRET #02</span>
             </div>
-            <h3>LibTEACHER_plus</h3>
-            <p>사서교사 관점의 자료 큐레이션, 정보활용교육 및 독서·수업 운영 흐름을 확장하기 위해 다듬고 있는 프로젝트입니다.</p>
+            <h3>책장 사이로 번지는 새로운 신호</h3>
+            <p>오래된 서가의 결을 따라 쌓인 질문과 오늘의 교실이 만나는 지점에서 또 하나의 작은 도구를 다듬고 있습니다.</p>
             <div class="app-link-group">
               <span class="app-link-btn" style="opacity:0.65; cursor:default;">비공개 준비 중</span>
             </div>
@@ -2929,7 +2929,6 @@
     }, { rootMargin: '260px 0px', threshold: 0.01 });
 
     lazyIframes.forEach((frame) => {
-      // PDF는 <details>를 열 때만 로드
       if (!frame.closest('details')) {
         iframeObserver.observe(frame);
       }
