@@ -15,9 +15,7 @@
       --border-thick: 4px solid var(--black);
       --yellow: #ffd83b;
       --red: #ff4757;
-      --blue: #3e51ff;
       --green: #2ed573;
-      --pink: #ff9ff3;
       --cyan: #48dbfb;
     }
 
@@ -26,29 +24,19 @@
     body {
       font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
       background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
-      background-size: 28px 28px;
       color: var(--black);
       line-height: 1.65;
       padding: 20px clamp(12px, 3vw, 24px) 56px;
     }
 
-    ::selection { background: var(--yellow); color: var(--black); }
+    .container { max-width: 980px; margin: 0 auto; }
 
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    /* 상단 헤더 */
     .top-header {
       background: var(--yellow);
       border: var(--border-thick);
-      box-shadow: 6px 6px 0 var(--black);
+      box-shadow: 5px 5px 0 var(--black);
       padding: 16px 20px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -56,122 +44,70 @@
       gap: 12px;
     }
 
-    .brand-badge {
-      display: inline-block;
-      background: var(--black);
-      color: var(--yellow);
-      font-size: 0.76rem;
-      font-weight: 900;
-      padding: 3px 9px;
-      margin-bottom: 6px;
-    }
+    .top-header h1 { font-size: clamp(1.3rem, 3.5vw, 1.85rem); font-weight: 900; }
+    .top-header p { font-size: 0.88rem; font-weight: 700; margin-top: 2px; }
 
-    .top-header h1 {
-      font-size: clamp(1.35rem, 3.8vw, 2rem);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-    }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    .top-header p {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #222222;
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-
-    /* 버튼 스타일 */
     .btn {
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 900;
-      padding: 8px 14px;
+      padding: 8px 13px;
       background: var(--paper);
       color: var(--black);
       border: var(--border);
       box-shadow: 3px 3px 0 var(--black);
       cursor: pointer;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      gap: 5px;
     }
 
-    .btn:hover {
-      transform: translate(-2px, -2px);
-      box-shadow: 5px 5px 0 var(--black);
-      background: var(--cyan);
-    }
-
-    .btn:active {
-      transform: translate(1px, 1px);
-      box-shadow: 1px 1px 0 var(--black);
-    }
-
+    .btn:hover { background: var(--cyan); transform: translate(-1px, -1px); }
     .btn.primary { background: var(--green); }
-    .btn.warn { background: var(--pink); }
     .btn.dark { background: var(--black); color: var(--yellow); }
-    .btn.dark:hover { background: var(--yellow); color: var(--black); }
 
-    /* 그리드 레이아웃 */
-    .main-grid {
+    .grid {
       display: grid;
       grid-template-columns: 1fr 1.15fr;
-      gap: 22px;
+      gap: 20px;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
 
     .panel {
       background: var(--paper);
       border: var(--border-thick);
-      box-shadow: 6px 6px 0 var(--black);
-      padding: 18px 20px;
-      margin-bottom: 20px;
+      box-shadow: 5px 5px 0 var(--black);
+      padding: 18px;
+      margin-bottom: 18px;
     }
 
-    .panel-title {
+    .panel h2 {
+      font-size: 1.08rem;
+      font-weight: 900;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      border-bottom: 3px solid var(--black);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      border-bottom: 3px solid var(--black);
-      padding-bottom: 8px;
-      margin-bottom: 14px;
     }
 
-    .panel-title h2 {
-      font-size: 1.12rem;
+    .badge {
+      font-size: 0.75rem;
       font-weight: 900;
-    }
-
-    .status-pill {
-      font-size: 0.74rem;
-      font-weight: 900;
-      padding: 2px 9px;
-      background: var(--bg);
+      background: var(--yellow);
       border: 2px solid var(--black);
+      padding: 2px 8px;
     }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 900;
-      margin-bottom: 6px;
-    }
+    label { display: block; font-size: 0.85rem; font-weight: 900; margin-bottom: 6px; }
 
-    select, textarea, input[type="text"] {
+    select, textarea {
       width: 100%;
       font-family: inherit;
       font-size: 0.9rem;
@@ -180,25 +116,14 @@
       background: #ffffff;
       color: var(--black);
       border: var(--border);
-      box-shadow: 2px 2px 0 var(--black);
     }
 
-    select:focus, textarea:focus, input[type="text"]:focus {
-      outline: none;
-      background: #fffdf4;
-      border-color: var(--blue);
-    }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.7; }
 
-    textarea {
-      min-height: 155px;
-      resize: vertical;
-      line-height: 1.65;
-    }
-
-    .level-pills {
+    .level-row {
       display: flex;
-      gap: 6px;
       flex-wrap: wrap;
+      gap: 6px;
       margin: 8px 0 14px;
     }
 
@@ -206,521 +131,246 @@
       font-family: inherit;
       font-size: 0.8rem;
       font-weight: 900;
-      padding: 6px 11px;
+      padding: 6px 10px;
       background: var(--bg);
       border: 2px solid var(--black);
-      box-shadow: 2px 2px 0 var(--black);
       cursor: pointer;
     }
 
-    .level-btn.active {
-      background: var(--yellow);
-      transform: translate(-1px, -1px);
-      box-shadow: 3px 3px 0 var(--black);
-    }
+    .level-btn.active { background: var(--yellow); box-shadow: 2px 2px 0 var(--black); }
 
-    .mode-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 12px;
-    }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
-    @media (max-width: 520px) {
-      .mode-row { grid-template-columns: 1fr; }
-    }
-
-    .option-check {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.82rem;
-      font-weight: 800;
-      background: var(--bg);
-      border: 2px solid var(--black);
-      padding: 7px 10px;
-      cursor: pointer;
-    }
-
-    .option-check input { width: auto; accent-color: var(--black); cursor: pointer; }
-
-    .action-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 12px;
-    }
-
-    .engine-log {
-      margin-top: 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: #f4f1ea;
-      border: 2px solid var(--black);
-      padding: 8px 11px;
-      color: #222222;
-    }
-
-    /* 변환된 지문 및 어휘 하이라이트 + 툴팁 */
-    .passage-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--bg);
-      border: 2px solid var(--black);
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      font-size: 0.82rem;
-      font-weight: 800;
-    }
-
-    .converted-passage {
-      font-size: 1.02rem;
-      line-height: 1.95;
-      font-weight: 600;
-      padding: 14px;
+    .passage-box {
       background: #fffefb;
       border: 2px solid var(--black);
-      margin-bottom: 14px;
+      padding: 14px;
+      font-size: 1rem;
+      line-height: 1.9;
+      font-weight: 600;
       word-break: keep-all;
     }
 
-    .converted-passage p { margin-bottom: 10px; }
-    .converted-passage p:last-child { margin-bottom: 0; }
+    .passage-box p { margin-bottom: 10px; }
+    .passage-box p:last-child { margin-bottom: 0; }
 
-    .vocab-term {
-      position: relative;
-      display: inline-block;
+    .vocab-mark {
       background: #fff099;
-      border-bottom: 2.5px solid var(--black);
+      border-bottom: 2px solid var(--black);
       padding: 0 3px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .vocab-term:hover,
-    .vocab-term.is-active {
-      background: var(--cyan);
-    }
+    .vocab-mark:hover { background: var(--cyan); }
 
-    .vocab-term:hover .vocab-tooltip,
-    .vocab-term.is-active .vocab-tooltip {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(-4px);
-    }
-
-    .vocab-tooltip {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%) translateY(6px);
-      width: min(92vw, 440px);
-      background: var(--black);
-      color: #ffffff;
-      border: 3px solid var(--yellow);
-      box-shadow: 5px 5px 0 var(--black);
-      padding: 10px 14px;
+    .vocab-tip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      background: var(--bg);
+      border: 2px solid var(--black);
       font-size: 0.84rem;
-      line-height: 1.5;
-      z-index: 3000;
-      display: none;
-      word-break: keep-all;
+      font-weight: 700;
     }
 
-    .vocab-tooltip.open { display: block; }
-    .vocab-tooltip strong { color: var(--yellow); font-size: 0.94rem; }
-    .vocab-tooltip .tt-close {
-      float: right;
-      background: var(--red);
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      font-weight: 900;
-      padding: 0 6px;
-      cursor: pointer;
-    }
-
-    /* 오늘의 단어장 */
-    .vocab-list {
+    .vocab-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 10px;
     }
 
     .vocab-card {
       background: var(--bg);
       border: 2px solid var(--black);
-      box-shadow: 3px 3px 0 var(--black);
       padding: 10px 12px;
     }
 
-    .vocab-card .word {
+    .vocab-card .w {
       font-weight: 900;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       background: var(--yellow);
+      border: 1.5px solid var(--black);
       display: inline-block;
       padding: 1px 7px;
-      border: 1.5px solid var(--black);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
-    .vocab-card .meaning {
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #181818;
-    }
+    .vocab-card .m { font-size: 0.84rem; font-weight: 700; }
 
-    .vocab-card .wiki-note {
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #444444;
-      margin-top: 4px;
-    }
-
-    /* 이해도 확인 퀴즈 (3문항) */
-    .quiz-item {
+    .quiz-card {
       background: var(--bg);
       border: 2px solid var(--black);
       padding: 12px 14px;
       margin-bottom: 12px;
     }
 
-    .quiz-q {
-      font-weight: 900;
-      font-size: 0.94rem;
-      margin-bottom: 8px;
-      word-break: keep-all;
-    }
+    .quiz-q { font-weight: 900; font-size: 0.94rem; margin-bottom: 8px; word-break: keep-all; }
 
-    .quiz-choices {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .quiz-choice-label {
+    .quiz-opt {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.86rem;
-      font-weight: 700;
       background: #ffffff;
       border: 2px solid var(--black);
       padding: 6px 10px;
+      margin-bottom: 6px;
+      font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .quiz-choice-label input { width: auto; accent-color: var(--black); }
+    .quiz-opt:last-child { margin-bottom: 0; }
+    .quiz-opt input { width: auto; accent-color: var(--black); }
 
-    .quiz-feedback {
+    .quiz-fb {
+      display: none;
       margin-top: 8px;
-      font-size: 0.82rem;
-      font-weight: 800;
       padding: 6px 10px;
       border: 2px solid var(--black);
-      display: none;
+      font-size: 0.82rem;
+      font-weight: 800;
     }
 
-    .quiz-feedback.correct { display: block; background: var(--green); }
-    .quiz-feedback.wrong { display: block; background: #ffccd2; }
+    .quiz-fb.ok { display: block; background: var(--green); }
+    .quiz-fb.no { display: block; background: #ffccd2; }
 
-    .score-banner {
+    .score-box {
       display: none;
       margin-top: 10px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       background: var(--yellow);
       border: 3px solid var(--black);
-      box-shadow: 3px 3px 0 var(--black);
       font-weight: 900;
-      font-size: 0.92rem;
-    }
-
-    /* AI 브릿지 박스 */
-    .bridge-box {
-      margin-top: 14px;
-      background: #f8f5ec;
-      border: 2px dashed var(--black);
-      padding: 12px;
-    }
-
-    .bridge-box h3 {
-      font-size: 0.92rem;
-      font-weight: 900;
-      margin-bottom: 6px;
-    }
-
-    .bridge-box p {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: #333333;
-      margin-bottom: 8px;
-    }
-
-    /* 학습지 인쇄 헤더 (화면에서는 숨김, 인쇄 시 표시) */
-    .print-sheet-header {
-      display: none;
     }
 
     @media print {
-      body {
-        background: #ffffff !important;
-        padding: 0 !important;
-        font-size: 11pt;
-      }
-      .no-print, .header-actions, .action-bar, .bridge-box, .vocab-tooltip, #gradeQuizBtn {
-        display: none !important;
-      }
-      .print-sheet-header {
-        display: block;
-        border: 2px solid #000000;
-        padding: 10px 14px;
-        margin-bottom: 14px;
-      }
-      .print-sheet-header .sheet-meta {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 6px;
-        font-size: 0.9rem;
-        font-weight: 700;
-      }
-      .main-grid {
-        grid-template-columns: 1fr !important;
-      }
-      .panel {
-        box-shadow: none !important;
-        border: 2px solid #000000 !important;
-        break-inside: avoid;
-      }
-      .vocab-term {
-        background: transparent !important;
-        border-bottom: 1.5px solid #000000 !important;
-      }
+      body { background: #ffffff !important; padding: 0 !important; }
+      .header-actions, .action-row, #gradeBtn, #regenQuizBtn { display: none !important; }
+      .grid { grid-template-columns: 1fr !important; }
+      .panel { box-shadow: none !important; border: 2px solid #000000 !important; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="print-sheet-header">
-      <h1>맞춤형 독해 학습지</h1>
-      <div class="sheet-meta">
-        <span>학년/수준: <strong id="printLevelLabel">-</strong></span>
-        <span>학교/반/번호: ______________</span>
-        <span>이름: ______________</span>
-      </div>
-    </div>
-
     <header class="top-header">
       <div>
-        <span class="brand-badge">LAB 29·30 · 맞춤형 독해 지원 웹 앱</span>
-        <h1>수준별 읽기 변환 &amp; 학습지 생성기</h1>
-        <p>원문과 목표 학년을 선택하면 수준별 지문, 어휘 풀이·단어장, 이해도 퀴즈 3문항, 인쇄 학습지를 구성합니다.</p>
+        <h1>맞춤형 독해 지원 웹 앱</h1>
+        <p>읽기 자료와 학년 수준을 고르면 수준별 지문, 단어장, 본문 기반 퀴즈 3문항을 만듭니다.</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn primary" id="printPdfBtn">인쇄 / PDF 저장</button>
-        <button type="button" class="btn" id="copyResultBtn">지문·단어장 복사</button>
-        <button type="button" class="btn" id="shareUrlBtn">링크 복사</button>
-        <a href="index.html" class="btn dark">포트폴리오로</a>
+        <button type="button" class="btn primary" id="printBtn">인쇄 / PDF</button>
+        <button type="button" class="btn" id="copyBtn">지문·단어장 복사</button>
+        <a href="index.html" class="btn dark">포트폴리오</a>
       </div>
     </header>
 
-    <div class="main-grid">
-      <!-- 좌측: 입력 및 외부 자동 연동 설정 -->
+    <div class="grid">
       <div>
         <section class="panel">
-          <div class="panel-title">
-            <h2>1. 원문 입력 및 수준 선택</h2>
-            <span class="status-pill" id="charCountBadge">0자</span>
-          </div>
+          <h2><span>1. 읽기 자료 입력</span><span class="badge" id="charBadge">0자</span></h2>
 
-          <label for="presetSelect">교사용 샘플 지문 불러오기</label>
-          <select id="presetSelect" style="margin-bottom: 12px;">
-            <option value="custom">-- 직접 입력하거나 샘플 선택 --</option>
+          <label for="sampleSelect">샘플 지문 선택</label>
+          <select id="sampleSelect" style="margin-bottom: 12px;">
             <option value="kdc">도서관 청구기호와 한국십진분류법(KDC)</option>
             <option value="climate">도시 열섬 현상과 녹지 공간의 역할</option>
             <option value="story">작은 씨앗이 자라 숲을 이루기까지</option>
+            <option value="custom">직접 입력</option>
           </select>
 
-          <label for="sourceText">원문 텍스트 (뉴스·설명문·문학 지문 등)</label>
-          <textarea id="sourceText" placeholder="변환할 읽기 자료를 입력하세요..."></textarea>
+          <label for="rawInput">지문 내용</label>
+          <textarea id="rawInput" placeholder="독해 연습할 글을 입력하세요."></textarea>
 
-          <label style="margin-top: 12px;">목표 읽기 수준 선택</label>
-          <div class="level-pills" id="levelPills">
-            <button type="button" class="level-btn" data-level="e12">초등 1~2학년</button>
-            <button type="button" class="level-btn" data-level="e34">초등 3~4학년</button>
-            <button type="button" class="level-btn active" data-level="e56">초등 5~6학년</button>
-            <button type="button" class="level-btn" data-level="mid">중학교</button>
-            <button type="button" class="level-btn" data-level="high">고등학교</button>
+          <label style="margin-top: 12px;">목표 수준</label>
+          <div class="level-row" id="levelRow">
+            <button type="button" class="level-btn" data-lv="e12">초등 1~2학년</button>
+            <button type="button" class="level-btn" data-lv="e34">초등 3~4학년</button>
+            <button type="button" class="level-btn active" data-lv="e56">초등 5~6학년</button>
+            <button type="button" class="level-btn" data-lv="mid">중학교</button>
+            <button type="button" class="level-btn" data-lv="high">고등학교</button>
           </div>
 
-          <div class="mode-row">
-            <label class="option-check">
-              <input type="checkbox" id="autoExternalApi" checked>
-              <span>외부 공개 API 자동 시도 (MyMemory·Wikipedia)</span>
-            </label>
-            <label class="option-check">
-              <input type="checkbox" id="autoQuizGen" checked>
-              <span>이해도 확인 퀴즈 3문항 자동 생성</span>
-            </label>
-          </div>
-
-          <div class="action-bar">
-            <button type="button" class="btn primary" id="transformBtn">수준별 지문 변환하기</button>
-            <button type="button" class="btn" id="clearTextBtn">지우기</button>
-          </div>
-
-          <div class="engine-log" id="engineLog">
-            준비 완료: 외부 공개 API 자동 시도 + 내장 한국어 어휘·문장 변환 엔진이 함께 동작합니다.
-          </div>
-
-          <!-- 외부 웹 AI(제미나이/ChatGPT/Claude 무료 웹판) 연동 브릿지 -->
-          <div class="bridge-box">
-            <h3>외부 무료 웹 AI 연동 브릿지 (API 키 불필요)</h3>
-            <p>외부 API 제한이 있거나 더 정교한 AI 재작성이 필요할 때, 프롬프트를 복사해 웹 제미나이·ChatGPT 등에 붙여넣고 JSON 결과를 아래에 넣으세요.</p>
-            <div class="action-bar" style="margin-top: 6px; margin-bottom: 8px;">
-              <button type="button" class="btn warn" id="copyAiPromptBtn">AI 프롬프트 복사</button>
-              <button type="button" class="btn" id="applyJsonBtn">JSON 결과 적용</button>
-            </div>
-            <textarea id="externalJsonInput" style="min-height: 78px; font-size: 0.8rem;" placeholder='예: {"passage":"변환된 지문","vocab":[{"word":"단어","meaning":"쉬운 뜻"}],"quiz":[{"q":"문제","choices":["보기1","보기2","보기3","보기4"],"answer":0,"explain":"해설"}]}'></textarea>
+          <div class="action-row">
+            <button type="button" class="btn primary" id="convertBtn">지문 변환 &amp; 퀴즈 생성</button>
+            <button type="button" class="btn" id="clearBtn">비우기</button>
           </div>
         </section>
       </div>
 
-      <!-- 우측: 변환 지문, 오늘의 단어장, 이해도 퀴즈 -->
       <div>
         <section class="panel">
-          <div class="panel-title">
-            <h2>2. 맞춤형 변환 지문 (어휘 툴팁 지원)</h2>
-            <span class="status-pill" id="activeLevelBadge">초등 5~6학년</span>
-          </div>
-          <div class="passage-meta">
-            <span>어휘에 마우스를 올리거나 터치하면 뜻풀이가 나타납니다.</span>
-            <span id="sourceModeBadge">엔진: 로컬 하이브리드</span>
-          </div>
-          <div class="converted-passage" id="convertedPassage"></div>
+          <h2><span>2. 변환된 지문</span><span class="badge" id="levelBadge">초등 5~6학년</span></h2>
+          <div class="passage-box" id="passageOut"></div>
+          <div class="vocab-tip" id="vocabTip">노란색으로 표시된 단어를 클릭하면 뜻을 볼 수 있습니다.</div>
         </section>
 
         <section class="panel">
-          <div class="panel-title">
-            <h2>3. 오늘의 단어장</h2>
-            <span class="status-pill" id="vocabCountBadge">0개 단어</span>
-          </div>
-          <div class="vocab-list" id="vocabList"></div>
+          <h2><span>3. 오늘의 단어장</span><span class="badge" id="vocabBadge">0개</span></h2>
+          <div class="vocab-grid" id="vocabOut"></div>
         </section>
 
-        <section class="panel" id="quizSection">
-          <div class="panel-title">
-            <h2>4. 이해도 확인 퀴즈 (3문항)</h2>
-            <span class="status-pill" id="quizStatusBadge">미응시</span>
+        <section class="panel">
+          <h2><span>4. 이해도 확인 퀴즈</span><span class="badge" id="quizBadge">3문항</span></h2>
+          <div id="quizOut"></div>
+          <div class="action-row">
+            <button type="button" class="btn primary" id="gradeBtn">채점하기</button>
+            <button type="button" class="btn" id="regenQuizBtn">퀴즈 다시 만들기</button>
           </div>
-          <div id="quizContainer"></div>
-          <div class="action-bar">
-            <button type="button" class="btn primary" id="gradeQuizBtn">퀴즈 채점하기</button>
-            <button type="button" class="btn" id="regenQuizBtn">문제 다시 만들기</button>
-          </div>
-          <div class="score-banner" id="scoreBanner"></div>
+          <div class="score-box" id="scoreBox"></div>
         </section>
       </div>
     </div>
   </div>
 
-  <!-- 모바일/터치 및 클릭 고정 툴팁 박스 -->
-  <div class="vocab-tooltip" id="vocabTooltipBox" role="status" aria-live="polite">
-    <button type="button" class="tt-close" id="closeTooltipBtn" aria-label="닫기">&times;</button>
-    <div id="vocabTooltipContent"></div>
-  </div>
-
   <script>
-    const PRESETS = {
-      kdc: {
-        title: '도서관 청구기호와 한국십진분류법(KDC)',
-        text: '도서관에는 수많은 책이 모여 있지만 체계적으로 분류되어 있어 원하는 자료를 쉽게 찾을 수 있다. 우리나라 많은 도서관에서는 지식을 열 가지 큰 주제로 나누는 한국십진분류법(KDC)을 활용한다. 또한 책의 등라벨에 적힌 청구기호는 서가에서 책이 놓인 위치를 알려 주는 고유한 주소 역할을 한다. 청구기호 순서를 이해하면 다문화 학생이나 처음 도서관을 이용하는 학생도 스스로 책을 찾는 경험을 쌓을 수 있다.'
-      },
-      climate: {
-        title: '도시 열섬 현상과 녹지 공간의 역할',
-        text: '아스팔트와 콘크리트가 많은 도심은 주변 교외 지역보다 기온이 높게 나타나는 열섬 현상이 발생하기 쉽다. 여름철 폭염이 이어지면 냉방 에너지 소비가 늘어나고 건강 취약계층의 부담이 커진다. 공원과 가로수 같은 녹지 공간은 그늘을 만들고 수분을 증발시켜 주변 온도를 낮추는 데 기여한다. 따라서 도시 계획 단계에서 생태적 녹지 네트워크를 확보하는 것이 중요하다.'
-      },
-      story: {
-        title: '작은 씨앗이 자라 숲을 이루기까지',
-        text: '바람을 타고 날아온 작은 도토리 씨앗 하나가 촉촉한 흙 속에 자리 잡았다. 처음에는 싹이 트는 것조차 힘겨웠지만 햇빛과 빗물을 머금으며 조금씩 줄기를 뻗어 나갔다. 오랜 시간이 흐르자 어린 나무는 바람을 막아 주고 작은 새들의 쉼터가 되었다. 한 그루의 나무가 모여 이룬 숲은 계절마다 다른 빛깔로 주변 생명들을 품어 주었다.'
-      }
+    const SAMPLES = {
+      kdc: '도서관에는 수많은 책이 모여 있지만 체계적으로 분류되어 있어 원하는 자료를 쉽게 찾을 수 있다. 우리나라 많은 도서관에서는 지식을 열 가지 큰 주제로 나누는 한국십진분류법(KDC)을 활용한다. 책의 등라벨에 적힌 청구기호는 서가에서 책이 놓인 위치를 알려 주는 고유한 주소 역할을 한다. 청구기호 순서를 이해하면 처음 도서관을 이용하는 사람도 스스로 책을 찾는 경험을 쌓을 수 있다.',
+      climate: '아스팔트와 콘크리트가 많은 도심은 주변 지역보다 기온이 높게 나타나는 열섬 현상이 발생하기 쉽다. 여름철 폭염이 이어지면 냉방 에너지 소비가 늘어나고 더위에 약한 사람들의 부담이 커진다. 공원과 가로수 같은 녹지 공간은 그늘을 만들고 수분을 증발시켜 주변 온도를 낮추는 데 도움을 준다. 따라서 도시 계획 단계에서 녹지 공간을 넓게 확보하는 것이 중요하다.',
+      story: '바람을 타고 날아온 작은 도토리 씨앗 하나가 촉촉한 흙 속에 자리 잡았다. 처음에는 싹이 트는 것조차 힘겨웠지만 햇빛과 빗물을 머금으며 조금씩 줄기를 뻗어 나갔다. 오랜 시간이 흐르자 어린 나무는 바람을 막아 주고 작은 새들의 쉼터가 되었다. 한 그루의 나무가 모여 이룬 숲은 계절마다 다른 빛깔로 주변 생명들을 품어 주었다.'
     };
 
-    const LEVEL_CONFIG = {
-      e12: {
-        label: '초등 1~2학년',
-        shortRule: '짧은 문장 위주로 끊고 쉬운 일상 말로 풀어서 설명해요.',
-        ending: (s) => s.replace(/다\.$/, '어요.').replace(/한다\.$/, '해요.').replace(/된다\.$/, '돼요.')
-      },
-      e34: {
-        label: '초등 3~4학년',
-        shortRule: '교과서 저·중학년 눈높이에 맞춰 문장을 정리하고 어려운 말을 쉽게 풀어요.',
-        ending: (s) => s.replace(/다\.$/, '다.').replace(/한다\.$/, '한다.')
-      },
-      e56: {
-        label: '초등 5~6학년',
-        shortRule: '핵심 뜻을 유지하면서 초등 고학년이 이해하기 좋게 다듬어요.',
-        ending: (s) => s
-      },
-      mid: {
-        label: '중학교',
-        shortRule: '개념 간 연결 관계를 살려 중학생 수준의 설명문으로 정돈해요.',
-        ending: (s) => s
-      },
-      high: {
-        label: '고등학교',
-        shortRule: '논지와 인과 구조를 명확히 살려 고등 독해 수준으로 정리해요.',
-        ending: (s) => s
-      }
+    const LEVELS = {
+      e12: { label: '초등 1~2학년', polite: true },
+      e34: { label: '초등 3~4학년', polite: false },
+      e56: { label: '초등 5~6학년', polite: false },
+      mid: { label: '중학교', polite: false },
+      high: { label: '고등학교', polite: false }
     };
 
-    const VOCAB_DICT = [
-      { word: '체계적으로', easy: '초1~2', meaning: '규칙과 순서에 맞게 가지런히 정리된 방식으로', wiki: '체계' },
-      { word: '분류되어', easy: '초1~2', meaning: '비슷한 종류나 주제끼리 나누어 묶여', wiki: '분류' },
-      { word: '한국십진분류법', easy: '초5~6', meaning: '도서관 책 주제를 000~900번 열 가지로 나누는 분류표', wiki: '한국십진분류법' },
-      { word: '청구기호', easy: '초5~6', meaning: '서가에서 책의 위치를 알려 주는 등라벨 번호', wiki: '청구기호' },
-      { word: '열섬 현상', easy: '초5~6', meaning: '도시 중심부의 기온이 주변보다 높게 나타나는 현상', wiki: '열섬 현상' },
-      { word: '취약계층', easy: '중학교', meaning: '더위·추위나 경제적 어려움에 쉽게 영향을 받는 사람들', wiki: '취약계층' },
-      { word: '기여한다', easy: '초5~6', meaning: '어떤 결과나 목표를 이루는 데 도움을 준다', wiki: '기여' },
-      { word: '네트워크', easy: '초5~6', meaning: '서로 연결되어 이어진 그물망 같은 구조', wiki: '네트워크' },
-      { word: '생태적', easy: '중학교', meaning: '생물과 자연환경이 서로 어우러지는 성질의', wiki: '생태학' },
-      { word: '인과', easy: '중학교', meaning: '원인과 결과의 맺음 관계', wiki: '인과' }
+    const GLOSSARY = [
+      { word: '체계적으로', meaning: '규칙과 순서에 맞게 가지런히 정리된 방식으로' },
+      { word: '분류되어', meaning: '비슷한 종류나 주제끼리 나누어 묶여' },
+      { word: '한국십진분류법', meaning: '도서관 책 주제를 열 가지 큰 분야로 나누는 분류 기준' },
+      { word: '청구기호', meaning: '서가에서 책의 위치를 알려 주는 등라벨 기호' },
+      { word: '열섬 현상', meaning: '도시 중심부의 기온이 주변보다 높게 나타나는 현상' },
+      { word: '녹지 공간', meaning: '나무와 풀, 공원 등 식물이 자라는 공간' },
+      { word: '도토리', meaning: '참나무 열매로 다람쥐나 청설모 등이 좋아하는 먹이' },
+      { word: '서식지', meaning: '동식물이 살아가는 자연환경' }
     ];
 
-    const SIMPLE_REPLACEMENTS = [
-      { from: /체계적으로/g, to: '차례대로 가지런히', levels: ['e12', 'e34'] },
-      { from: /활용한다/g, to: '쓴다', levels: ['e12', 'e34'] },
-      { from: /기여한다/g, to: '도움을 준다', levels: ['e12', 'e34', 'e56'] },
-      { from: /취약계층/g, to: '더위에 약한 이웃', levels: ['e12', 'e34', 'e56'] },
-      { from: /열섬 현상/g, to: '도시가 유독 뜨거워지는 현상', levels: ['e12', 'e34'] },
-      { from: /청구기호/g, to: '책 위치 번호', levels: ['e12', 'e34'] }
+    const EASY_WORDS = [
+      { re: /체계적으로/g, easy: '차례대로 가지런히', lv: ['e12', 'e34'] },
+      { re: /활용한다/g, easy: '쓴다', lv: ['e12', 'e34'] },
+      { re: /발생하기 쉽다/g, easy: '생기기 쉽다', lv: ['e12', 'e34'] },
+      { re: /확보하는 것/g, easy: '마련하는 것', lv: ['e12', 'e34'] },
+      { re: /자리 잡았다/g, easy: '자리를 잡았다', lv: ['e12'] }
     ];
 
-    let currentLevel = 'e56';
-    let currentPassageText = '';
-    let currentVocabItems = [];
-    let currentQuizItems = [];
+    let activeLevel = 'e56';
+    let lastPassage = '';
+    let lastVocab = [];
+    let lastQuiz = [];
 
-    const sourceTextEl = document.getElementById('sourceText');
-    const presetSelectEl = document.getElementById('presetSelect');
-    const charCountBadge = document.getElementById('charCountBadge');
-    const activeLevelBadge = document.getElementById('activeLevelBadge');
-    const sourceModeBadge = document.getElementById('sourceModeBadge');
-    const convertedPassageEl = document.getElementById('convertedPassage');
-    const vocabListEl = document.getElementById('vocabList');
-    const vocabCountBadge = document.getElementById('vocabCountBadge');
-    const quizContainerEl = document.getElementById('quizContainer');
-    const quizStatusBadge = document.getElementById('quizStatusBadge');
-    const scoreBannerEl = document.getElementById('scoreBanner');
-    const engineLogEl = document.getElementById('engineLog');
-    const printLevelLabelEl = document.getElementById('printLevelLabel');
-    const tooltipBox = document.getElementById('vocabTooltipBox');
-    const tooltipContent = document.getElementById('vocabTooltipContent');
-
-    function updateCharCount() {
-      charCountBadge.textContent = `${sourceTextEl.value.length}자`;
-    }
+    const rawInput = document.getElementById('rawInput');
+    const sampleSelect = document.getElementById('sampleSelect');
+    const charBadge = document.getElementById('charBadge');
+    const levelBadge = document.getElementById('levelBadge');
+    const passageOut = document.getElementById('passageOut');
+    const vocabTip = document.getElementById('vocabTip');
+    const vocabOut = document.getElementById('vocabOut');
+    const vocabBadge = document.getElementById('vocabBadge');
+    const quizOut = document.getElementById('quizOut');
+    const scoreBox = document.getElementById('scoreBox');
 
     function splitSentences(text) {
       return text
@@ -731,414 +381,250 @@
         .filter(Boolean);
     }
 
-    function transformLocally(rawText, level) {
-      let sentences = splitSentences(rawText);
-      if (sentences.length === 0) sentences = [rawText.trim()];
+    function toPoliteEnding(sentence) {
+      const m = sentence.match(/^(.*?)([.!?]+)$/);
+      if (!m) return sentence;
+      let body = m[1];
+      const punct = m[2];
+      if (body.endsWith('한다')) body = body.slice(0, -2) + '해요';
+      else if (body.endsWith('된다')) body = body.slice(0, -2) + '돼요';
+      else if (body.endsWith('이다')) body = body.slice(0, -2) + '이에요';
+      else if (body.endsWith('다')) body = body.slice(0, -1) + '어요';
+      return body + punct;
+    }
 
-      const processed = sentences.map((sent) => {
-        let s = sent;
-        if (level === 'e12' || level === 'e34') {
-          s = s.replace(/,\s*(그리고|하지만|또한|따라서)\s*/g, '. $1 ');
+    function convertPassage(text, lv) {
+      let sents = splitSentences(text);
+      if (!sents.length) sents = [text.trim()];
+
+      const out = sents.map((s) => {
+        let cur = s;
+        if (lv === 'e12' || lv === 'e34') {
+          cur = cur.replace(/,\s*(그리고|하지만|또한|따라서)\s+/g, '. $1 ');
         }
-        SIMPLE_REPLACEMENTS.forEach((rule) => {
-          if (rule.levels.includes(level)) {
-            s = s.replace(rule.from, rule.to);
-          }
+        EASY_WORDS.forEach((item) => {
+          if (item.lv.includes(lv)) cur = cur.replace(item.re, item.easy);
         });
-        return LEVEL_CONFIG[level].ending(s);
+        if (LEVELS[lv].polite) {
+          cur = toPoliteEnding(cur);
+        }
+        return cur;
       });
 
-      return processed.join(' ');
+      return out.join(' ');
     }
 
-    // 무료 공개 MyMemory API를 활용한 자동 보조 변환 시도 (실패 시 로컬 결과 유지)
-    async function tryExternalTranslationAssist(text, level) {
-      const targetHint = {
-        e12: 'elementary grade 1-2 simple Korean',
-        e34: 'elementary grade 3-4 Korean',
-        e56: 'elementary grade 5-6 Korean',
-        mid: 'middle school Korean',
-        high: 'high school Korean'
-      }[level];
-      const snippet = text.slice(0, 420);
-      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(snippet)}&langpair=ko|ko`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3200);
-      try {
-        const res = await fetch(url, { signal: controller.signal });
-        clearTimeout(timer);
-        if (!res.ok) return null;
-        const data = await res.json();
-        const translated = data?.responseData?.translatedText;
-        if (translated && translated !== snippet && !translated.includes('MYMEMORY WARNING')) {
-          return { text: translated, note: `MyMemory 공개 API 응답 반영 (${targetHint})` };
-        }
-        return null;
-      } catch (_) {
-        clearTimeout(timer);
-        return null;
-      }
-    }
-
-    // 한국어 위키백과 요약 조회 (단어장 보충용)
-    async function fetchWikiSummary(title) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2400);
-      try {
-        const res = await fetch(
-          `https://ko.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,
-          { signal: controller.signal }
-        );
-        clearTimeout(timer);
-        if (!res.ok) return '';
-        const data = await res.json();
-        return data?.extract ? data.extract.slice(0, 85) + (data.extract.length > 85 ? '...' : '') : '';
-      } catch (_) {
-        clearTimeout(timer);
-        return '';
-      }
-    }
-
-    function extractVocab(text) {
-      const matched = [];
-      VOCAB_DICT.forEach((entry) => {
-        if (text.includes(entry.word) && matched.length < 6) {
-          matched.push({ ...entry });
-        }
+    function pickVocab(text) {
+      const found = [];
+      GLOSSARY.forEach((g) => {
+        if (text.includes(g.word) && found.length < 5) found.push(g);
       });
-
-      if (matched.length < 3) {
-        const tokens = text
+      if (found.length < 3) {
+        const words = text
           .replace(/[^가-힣\s]/g, ' ')
           .split(/\s+/)
           .filter((w) => w.length >= 3);
-        const uniqueTokens = [...new Set(tokens)].slice(0, 4 - matched.length);
-        uniqueTokens.forEach((w) => {
-          matched.push({
-            word: w,
-            easy: '핵심 어휘',
-            meaning: `지문 맥락에서 "${w}"의 뜻을 문장 앞뒤와 함께 살펴보세요.`,
-            wiki: ''
-          });
-        });
-      }
-      return matched;
-    }
-
-    function showTooltip(item, anchorEl) {
-      tooltipContent.innerHTML = `
-        <strong>${item.word}</strong> <span style="font-size:0.76rem;opacity:0.85;">[${item.easy}]</span><br>
-        <span>${item.meaning}</span>
-        ${item.wikiSummary ? `<div style="margin-top:5px;font-size:0.76rem;color:#a5f3fc;">위키 요약: ${item.wikiSummary}</div>` : ''}
-      `;
-      tooltipBox.classList.add('open');
-      document.querySelectorAll('.vocab-term').forEach((el) => el.classList.remove('is-active'));
-      if (anchorEl) anchorEl.classList.add('is-active');
-    }
-
-    function renderPassageAndVocab(passageText, vocabItems, modeLabel) {
-      currentPassageText = passageText;
-      currentVocabItems = vocabItems;
-      activeLevelBadge.textContent = LEVEL_CONFIG[currentLevel].label;
-      printLevelLabelEl.textContent = LEVEL_CONFIG[currentLevel].label;
-      sourceModeBadge.textContent = modeLabel;
-
-      let htmlText = passageText;
-      const sortedVocab = [...vocabItems].sort((a, b) => b.word.length - a.word.length);
-
-      sortedVocab.forEach((v, idx) => {
-        const escaped = v.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const re = new RegExp(escaped);
-        if (re.test(htmlText)) {
-          htmlText = htmlText.replace(
-            re,
-            `<span class="vocab-term" data-vidx="${idx}">${v.word}</span>`
-          );
-        }
-      });
-
-      convertedPassageEl.innerHTML = `<p>${htmlText}</p>`;
-      vocabCountBadge.textContent = `${vocabItems.length}개 단어`;
-
-      vocabListEl.innerHTML = vocabItems.map((v, idx) => `
-        <div class="vocab-card" data-vidx="${idx}">
-          <div class="word">${v.word}</div>
-          <div class="meaning">${v.meaning}</div>
-          ${v.wikiSummary ? `<div class="wiki-note">참고: ${v.wikiSummary}</div>` : ''}
-        </div>
-      `).join('');
-
-      convertedPassageEl.querySelectorAll('.vocab-term').forEach((el) => {
-        const item = vocabItems[Number(el.dataset.vidx)];
-        el.addEventListener('mouseenter', () => showTooltip(item, el));
-        el.addEventListener('click', (e) => {
-          e.stopPropagation();
-          showTooltip(item, el);
-        });
-      });
-
-      vocabListEl.querySelectorAll('.vocab-card').forEach((card) => {
-        const item = vocabItems[Number(card.dataset.vidx)];
-        card.addEventListener('click', () => showTooltip(item, null));
-      });
-    }
-
-    function buildQuiz(passageText, vocabItems) {
-      const sentences = splitSentences(passageText);
-      const firstSent = sentences[0] || passageText;
-      const targetWordObj = vocabItems[0] || { word: '핵심 내용', meaning: '글에서 가장 중요하게 다루는 생각' };
-
-      const clozeSentence = firstSent.includes(targetWordObj.word)
-        ? firstSent.replace(targetWordObj.word, '____')
-        : `${targetWordObj.word}에 대한 설명으로 알맞은 것은?`;
-
-      const q1 = {
-        q: '1. [중심 생각] 이 글에서 가장 중요하게 전하려는 내용은 무엇인가요?',
-        choices: [
-          `${LEVEL_CONFIG[currentLevel].label} 눈높이에 맞춰 핵심 뜻을 이해하는 글이다.`,
-          '지문에 나오지 않은 새로운 사건을 추측하는 글이다.',
-          '단순히 기호의 모양만 외우는 글이다.'
-        ],
-        answer: 0,
-        explain: '변환된 지문은 원문의 핵심 뜻을 유지하면서 목표 수준에 맞게 이해하도록 돕습니다.'
-      };
-
-      const q2 = {
-        q: `2. [빈칸 채우기] 다음 빈칸에 들어갈 말로 알맞은 것은? "${clozeSentence}"`,
-        choices: [
-          targetWordObj.word,
-          '무관한 낱말',
-          '반대 의미의 낱말'
-        ],
-        answer: 0,
-        explain: `정답은 "${targetWordObj.word}"입니다. 뜻: ${targetWordObj.meaning}`
-      };
-
-      const q3 = {
-        q: '3. [내용 확인] 오늘의 단어장과 지문을 함께 읽고 올바른 이해를 고르세요.',
-        choices: [
-          '어려운 어휘의 뜻을 파악하며 문장을 읽으면 독해에 도움이 된다.',
-          '어휘 뜻풀이는 읽지 않고 넘기는 것이 항상 좋다.',
-          '지문의 내용과 상관없이 아무 보기나 고른다.'
-        ],
-        answer: 0,
-        explain: '핵심 어휘의 뜻을 확인하면서 읽으면 문장 간 관계를 더 정확히 파악할 수 있습니다.'
-      };
-
-      currentQuizItems = [q1, q2, q3];
-      renderQuiz();
-    }
-
-    function renderQuiz(customQuiz = null) {
-      if (customQuiz && Array.isArray(customQuiz) && customQuiz.length > 0) {
-        currentQuizItems = customQuiz.slice(0, 3);
-      }
-      quizStatusBadge.textContent = '응시 중';
-      scoreBannerEl.style.display = 'none';
-
-      quizContainerEl.innerHTML = currentQuizItems.map((item, qIdx) => `
-        <div class="quiz-item" data-qidx="${qIdx}">
-          <div class="quiz-q">${item.q}</div>
-          <div class="quiz-choices">
-            ${(item.choices || []).map((choice, cIdx) => `
-              <label class="quiz-choice-label">
-                <input type="radio" name="quiz_q_${qIdx}" value="${cIdx}">
-                <span>${choice}</span>
-              </label>
-            `).join('')}
-          </div>
-          <div class="quiz-feedback" id="qf_${qIdx}"></div>
-        </div>
-      `).join('');
-    }
-
-    async function runTransform() {
-      const raw = sourceTextEl.value.trim();
-      if (!raw) {
-        alert('변환할 원문 텍스트를 입력해 주세요.');
-        return;
-      }
-
-      const localText = transformLocally(raw, currentLevel);
-      const vocab = extractVocab(raw);
-      let finalText = localText;
-      let modeLabel = '엔진: 로컬 변환 엔진';
-      let logMsg = `${LEVEL_CONFIG[currentLevel].label} 기준 로컬 변환 완료 (${LEVEL_CONFIG[currentLevel].shortRule})`;
-
-      const useExternal = document.getElementById('autoExternalApi').checked;
-      if (useExternal) {
-        const extRes = await tryExternalTranslationAssist(localText, currentLevel);
-        if (extRes && extRes.text) {
-          finalText = extRes.text;
-          modeLabel = '엔진: 외부 공개 API + 로컬';
-          logMsg = extRes.note;
-        } else {
-          logMsg = '외부 공개 API 응답이 없어 내장 한국어 변환 엔진으로 자동 전환했습니다.';
-        }
-
-        for (let i = 0; i < vocab.length; i++) {
-          if (vocab[i].wiki) {
-            const summary = await fetchWikiSummary(vocab[i].wiki);
-            if (summary) vocab[i].wikiSummary = summary;
+        for (const w of [...new Set(words)]) {
+          if (found.length >= 4) break;
+          if (!found.some((f) => f.word === w)) {
+            found.push({ word: w, meaning: `글에서 "${w}"이(가) 쓰인 문장의 앞뒤 뜻을 살펴보세요.` });
           }
         }
       }
-
-      engineLogEl.textContent = logMsg;
-      renderPassageAndVocab(finalText, vocab, modeLabel);
-
-      if (document.getElementById('autoQuizGen').checked) {
-        buildQuiz(finalText, vocab);
-      } else {
-        quizContainerEl.innerHTML = '<p style="font-size:0.86rem;font-weight:700;">퀴즈 자동 생성 옵션이 꺼져 있습니다.</p>';
-      }
+      return found;
     }
 
-    document.getElementById('gradeQuizBtn').addEventListener('click', () => {
-      if (!currentQuizItems.length) return;
-      let correctCount = 0;
-      currentQuizItems.forEach((item, idx) => {
-        const checked = document.querySelector(`input[name="quiz_q_${idx}"]:checked`);
-        const fb = document.getElementById(`qf_${idx}`);
-        const picked = checked ? Number(checked.value) : -1;
-        if (picked === item.answer) {
-          correctCount++;
-          fb.className = 'quiz-feedback correct';
-          fb.textContent = `정답입니다! ${item.explain || ''}`;
+    function makeQuizFromPassage(passage, vocab) {
+      const sents = splitSentences(passage);
+      const leadSent = sents[0] || passage;
+      const target = vocab[0] || { word: '핵심 내용', meaning: '글에서 전하려는 중심 생각' };
+
+      // 본문 문장 기반으로 3문항 생성
+      const q1Correct = sents.length > 1
+        ? `${sents[0]} ${sents[1]}`
+        : leadSent;
+
+      const q1 = {
+        q: '1. [내용 이해] 이 글의 내용과 가장 잘 맞는 설명은 무엇인가요?',
+        choices: [
+          q1Correct,
+          '글에 언급되지 않은 새로운 사건을 지어낸 내용이다.',
+          '글의 주제와 전혀 관련 없는 이야기이다.'
+        ],
+        answer: 0,
+        explain: '본문에 제시된 내용을 바탕으로 가장 알맞은 설명을 고르는 문항입니다.'
+      };
+
+      const blankSent = sents.find((s) => s.includes(target.word));
+      const blankPrompt = blankSent
+        ? blankSent.replace(target.word, '____')
+        : `"${target.word}"의 뜻으로 알맞은 것은 무엇인가요?`;
+
+      const distractors = vocab.slice(1, 3).map((v) => v.word);
+      while (distractors.length < 2) {
+        distractors.push(distractors.length === 0 ? '다른 낱말' : '관련 없는 말');
+      }
+
+      const q2 = {
+        q: `2. [어휘·빈칸] 다음 빈칸에 들어갈 말로 알맞은 것은? "${blankPrompt}"`,
+        choices: [target.word, distractors[0], distractors[1]],
+        answer: 0,
+        explain: `정답은 "${target.word}"입니다. (${target.meaning})`
+      };
+
+      const q3 = {
+        q: `3. [단어 뜻 확인] 오늘의 단어장에서 "${target.word}"의 의미로 알맞은 것은?`,
+        choices: [
+          target.meaning,
+          '글의 내용과 반대되는 뜻',
+          '단어장에 없는 임의의 뜻'
+        ],
+        answer: 0,
+        explain: `"${target.word}"의 뜻: ${target.meaning}`
+      };
+
+      return [q1, q2, q3];
+    }
+
+    function renderAll() {
+      const raw = rawInput.value.trim();
+      charBadge.textContent = `${rawInput.value.length}자`;
+      levelBadge.textContent = LEVELS[activeLevel].label;
+
+      if (!raw) {
+        passageOut.innerHTML = '<p>지문을 입력한 뒤 [지문 변환 & 퀴즈 생성] 버튼을 눌러 주세요.</p>';
+        vocabOut.innerHTML = '';
+        vocabBadge.textContent = '0개';
+        quizOut.innerHTML = '';
+        return;
+      }
+
+      lastPassage = convertPassage(raw, activeLevel);
+      lastVocab = pickVocab(raw);
+      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab);
+
+      let highlighted = lastPassage;
+      [...lastVocab]
+        .sort((a, b) => b.word.length - a.word.length)
+        .forEach((v, idx) => {
+          const esc = v.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          highlighted = highlighted.replace(
+            new RegExp(esc),
+            `<span class="vocab-mark" data-idx="${idx}">${v.word}</span>`
+          );
+        });
+
+      passageOut.innerHTML = `<p>${highlighted}</p>`;
+      vocabBadge.textContent = `${lastVocab.length}개`;
+      vocabOut.innerHTML = lastVocab.map((v) => `
+        <div class="vocab-card">
+          <div class="w">${v.word}</div>
+          <div class="m">${v.meaning}</div>
+        </div>
+      `).join('');
+
+      passageOut.querySelectorAll('.vocab-mark').forEach((el) => {
+        el.addEventListener('click', () => {
+          const item = lastVocab[Number(el.dataset.idx)];
+          if (item) vocabTip.textContent = `${item.word} : ${item.meaning}`;
+        });
+      });
+
+      scoreBox.style.display = 'none';
+      quizOut.innerHTML = lastQuiz.map((item, qIdx) => `
+        <div class="quiz-card">
+          <div class="quiz-q">${item.q}</div>
+          ${item.choices.map((c, cIdx) => `
+            <label class="quiz-opt">
+              <input type="radio" name="q_${qIdx}" value="${cIdx}">
+              <span>${c}</span>
+            </label>
+          `).join('')}
+          <div class="quiz-fb" id="fb_${qIdx}"></div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('gradeBtn').addEventListener('click', () => {
+      if (!lastQuiz.length) return;
+      let score = 0;
+      lastQuiz.forEach((item, idx) => {
+        const picked = document.querySelector(`input[name="q_${idx}"]:checked`);
+        const fb = document.getElementById(`fb_${idx}`);
+        const val = picked ? Number(picked.value) : -1;
+        if (val === item.answer) {
+          score++;
+          fb.className = 'quiz-fb ok';
+          fb.textContent = `정답입니다. ${item.explain}`;
         } else {
-          fb.className = 'quiz-feedback wrong';
-          fb.textContent = `다시 확인해 보세요. ${item.explain || ''}`;
+          fb.className = 'quiz-fb no';
+          fb.textContent = `다시 확인해 보세요. ${item.explain}`;
         }
       });
-      quizStatusBadge.textContent = `${correctCount} / ${currentQuizItems.length}점`;
-      scoreBannerEl.style.display = 'block';
-      scoreBannerEl.textContent = `채점 결과: ${currentQuizItems.length}문항 중 ${correctCount}문항 정답입니다.`;
+      scoreBox.style.display = 'block';
+      scoreBox.textContent = `총 ${lastQuiz.length}문제 중 ${score}문제 정답입니다.`;
     });
 
     document.getElementById('regenQuizBtn').addEventListener('click', () => {
-      buildQuiz(currentPassageText || sourceTextEl.value, currentVocabItems);
+      if (!lastPassage) return;
+      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab);
+      scoreBox.style.display = 'none';
+      quizOut.innerHTML = lastQuiz.map((item, qIdx) => `
+        <div class="quiz-card">
+          <div class="quiz-q">${item.q}</div>
+          ${item.choices.map((c, cIdx) => `
+            <label class="quiz-opt">
+              <input type="radio" name="q_${qIdx}" value="${cIdx}">
+              <span>${c}</span>
+            </label>
+          `).join('')}
+          <div class="quiz-fb" id="fb_${qIdx}"></div>
+        </div>
+      `).join('');
     });
 
-    document.querySelectorAll('#levelPills .level-btn').forEach((btn) => {
+    document.querySelectorAll('#levelRow .level-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('#levelPills .level-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('#levelRow .level-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        currentLevel = btn.dataset.level;
-        runTransform();
+        activeLevel = btn.dataset.lv;
+        renderAll();
       });
     });
 
-    presetSelectEl.addEventListener('change', () => {
-      const key = presetSelectEl.value;
-      if (PRESETS[key]) {
-        sourceTextEl.value = PRESETS[key].text;
-        updateCharCount();
-        runTransform();
+    sampleSelect.addEventListener('change', () => {
+      if (SAMPLES[sampleSelect.value]) {
+        rawInput.value = SAMPLES[sampleSelect.value];
+        renderAll();
       }
     });
 
-    sourceTextEl.addEventListener('input', updateCharCount);
-    document.getElementById('transformBtn').addEventListener('click', runTransform);
-    document.getElementById('clearTextBtn').addEventListener('click', () => {
-      sourceTextEl.value = '';
-      presetSelectEl.value = 'custom';
-      updateCharCount();
+    rawInput.addEventListener('input', () => {
+      charBadge.textContent = `${rawInput.value.length}자`;
     });
 
-    document.getElementById('copyAiPromptBtn').addEventListener('click', async () => {
-      const promptText = [
-        `다음 읽기 자료를 "${LEVEL_CONFIG[currentLevel].label}" 수준으로 재작성해 주세요.`,
-        '원문의 핵심 의미는 유지하고, 난이도 높은 어휘 4~5개와 이해도 퀴즈 3문항(중심 생각, 빈칸 채우기, 내용 확인)을 만들어 주세요.',
-        '반드시 아래 JSON 형식으로만 답해 주세요:',
-        '{"passage":"변환된 지문","vocab":[{"word":"어휘","meaning":"쉬운 뜻풀이"}],"quiz":[{"q":"문제","choices":["보기1","보기2","보기3"],"answer":0,"explain":"해설"}]}',
-        '',
-        '[원문]',
-        sourceTextEl.value.trim()
-      ].join('\n');
+    document.getElementById('convertBtn').addEventListener('click', renderAll);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      rawInput.value = '';
+      sampleSelect.value = 'custom';
+      renderAll();
+    });
 
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const vText = lastVocab.map((v) => `- ${v.word}: ${v.meaning}`).join('\n');
+      const full = `[${LEVELS[activeLevel].label} 지문]\n${lastPassage}\n\n[오늘의 단어장]\n${vText}`;
       try {
-        await navigator.clipboard.writeText(promptText);
-        alert('외부 웹 AI(제미나이/ChatGPT/Claude)용 프롬프트가 복사되었습니다.');
+        await navigator.clipboard.writeText(full);
+        alert('지문과 단어장이 복사되었습니다.');
       } catch (_) {
-        prompt('아래 프롬프트를 복사하세요:', promptText);
+        prompt('아래 내용을 복사하세요:', full);
       }
     });
 
-    document.getElementById('applyJsonBtn').addEventListener('click', () => {
-      const rawJson = document.getElementById('externalJsonInput').value.trim();
-      if (!rawJson) {
-        alert('외부 AI에서 받은 JSON 결과를 붙여넣어 주세요.');
-        return;
-      }
-      try {
-        const cleaned = rawJson.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-        const parsed = JSON.parse(cleaned);
-        const pText = parsed.passage || currentPassageText;
-        const vList = Array.isArray(parsed.vocab) && parsed.vocab.length ? parsed.vocab : currentVocabItems;
-        renderPassageAndVocab(pText, vList, '엔진: 외부 AI JSON 반영');
-        if (Array.isArray(parsed.quiz) && parsed.quiz.length) {
-          renderQuiz(parsed.quiz);
-        }
-        engineLogEl.textContent = '외부 AI JSON 결과가 화면에 반영되었습니다.';
-      } catch (err) {
-        alert('JSON 형식을 확인해 주세요. 올바른 JSON 객체가 필요합니다.');
-      }
-    });
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
 
-    document.getElementById('copyResultBtn').addEventListener('click', async () => {
-      const vocabText = currentVocabItems.map((v) => `- ${v.word}: ${v.meaning}`).join('\n');
-      const output = `[${LEVEL_CONFIG[currentLevel].label} 맞춤형 독해 지문]\n${currentPassageText}\n\n[오늘의 단어장]\n${vocabText}`;
-      try {
-        await navigator.clipboard.writeText(output);
-        alert('변환된 지문과 오늘의 단어장이 클립보드에 복사되었습니다.');
-      } catch (_) {
-        prompt('아래 내용을 복사하세요:', output);
-      }
-    });
-
-    document.getElementById('shareUrlBtn').addEventListener('click', async () => {
-      const payload = btoa(unescape(encodeURIComponent(JSON.stringify({
-        level: currentLevel,
-        text: sourceTextEl.value.slice(0, 1200)
-      }))));
-      const shareUrl = `${location.href.split('#')[0]}#d=${payload}`;
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        alert('현재 지문과 수준이 담긴 공유 링크가 복사되었습니다.');
-      } catch (_) {
-        prompt('공유 링크:', shareUrl);
-      }
-    });
-
-    document.getElementById('printPdfBtn').addEventListener('click', () => window.print());
-    document.getElementById('closeTooltipBtn').addEventListener('click', () => tooltipBox.classList.remove('open'));
-    document.addEventListener('click', (e) => {
-      if (!tooltipBox.contains(e.target) && !e.target.classList.contains('vocab-term')) {
-        tooltipBox.classList.remove('open');
-      }
-    });
-
-    // URL 해시 상태 복원 및 초기 샘플 로드
-    const hash = location.hash || '';
-    if (hash.startsWith('#d=')) {
-      try {
-        const decoded = JSON.parse(decodeURIComponent(escape(atob(hash.slice(3)))));
-        if (decoded.text) sourceTextEl.value = decoded.text;
-        if (decoded.level && LEVEL_CONFIG[decoded.level]) {
-          currentLevel = decoded.level;
-          document.querySelectorAll('#levelPills .level-btn').forEach((b) => {
-            b.classList.toggle('active', b.dataset.level === currentLevel);
-          });
-        }
-      } catch (_) {}
-    }
-
-    if (!sourceTextEl.value.trim()) {
-      presetSelectEl.value = 'kdc';
-      sourceTextEl.value = PRESETS.kdc.text;
-    }
-    updateCharCount();
-    runTransform();
+    rawInput.value = SAMPLES.kdc;
+    renderAll();
   </script>
 </body>
 </html>
