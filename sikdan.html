@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>맞춤 식단·장보기 목록 앱 - 문태양</title>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+
+    :root {
+      --bg: #fdfbf7;
+      --paper: #ffffff;
+      --black: #111111;
+      --border: 3px solid var(--black);
+      --border-thick: 4px solid var(--black);
+      --yellow: #ffd83b;
+      --red: #ff4757;
+      --blue: #3e51ff;
+      --green: #2ed573;
+      --pink: #ff9ff3;
+      --cyan: #48dbfb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, rgba(17, 17, 17, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 17, 17, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--black);
+      line-height: 1.65;
+      padding: 20px clamp(12px, 3vw, 24px) 60px;
+    }
+
+    ::selection { background: var(--yellow); color: var(--black); }
+
+    .container { max-width: 1140px; margin: 0 auto; }
+
+    /* 상단 헤더 */
+    .top-header {
+      background: var(--yellow);
+      border: var(--border-thick);
+      box-shadow: 6px 6px 0 var(--black);
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      display: inline-block;
+      background: var(--black);
+      color: var(--yellow);
+      font-size: 0.76rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      margin-bottom: 6px;
+    }
+
+    .top-header h1 {
+      font-size: clamp(1.35rem, 3.8vw, 2rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .top-header p {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #222222;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 900;
+      padding: 8px 13px;
+      background: var(--paper);
+      color: var(--black);
+      border: var(--border);
+      box-shadow: 3px 3px 0 var(--black);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 5px 5px 0 var(--black);
+      background: var(--cyan);
+    }
+
+    .btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: 1px 1px 0 var(--black);
+    }
+
+    .btn.primary { background: var(--green); }
+    .btn.warn { background: var(--pink); }
+    .btn.dark { background: var(--black); color: var(--yellow); }
+    .btn.dark:hover { background: var(--yellow); color: var(--black); }
+
+    /* 메인 2단 그리드 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--paper);
+      border: var(--border-thick);
+      box-shadow: 6px 6px 0 var(--black);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      border-bottom: 3px solid var(--black);
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title h2 { font-size: 1.1rem; font-weight: 900; }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 900;
+      padding: 2px 9px;
+      background: var(--bg);
+      border: 2px solid var(--black);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 900;
+      margin-top: 10px;
+      margin-bottom: 5px;
+    }
+    label.field-label:first-child { margin-top: 0; }
+
+    select, input[type="number"], input[type="text"], textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      background: #ffffff;
+      color: var(--black);
+      border: var(--border);
+      box-shadow: 2px 2px 0 var(--black);
+    }
+
+    select:focus, input:focus, textarea:focus {
+      outline: none;
+      background: #fffdf3;
+      border-color: var(--blue);
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--bg);
+      border: 2px solid var(--black);
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+
+    .chip-check input { width: auto; accent-color: var(--black); cursor: pointer; }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .summary-strip { grid-template-columns: 1fr; }
+    }
+
+    .stat-box {
+      background: var(--paper);
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--black);
+      padding: 12px 14px;
+    }
+
+    .stat-box .k { font-size: 0.74rem; font-weight: 900; color: #444444; }
+    .stat-box .v { font-size: 1.25rem; font-weight: 900; margin-top: 2px; }
+    .stat-box.yellow { background: #fff3b0; }
+    .stat-box.cyan { background: #b8f2ff; }
+    .stat-box.green { background: #b9fbc0; }
+
+    /* 식단표 카드 */
+    .meal-days-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .day-card {
+      background: var(--bg);
+      border: var(--border);
+      box-shadow: 4px 4px 0 var(--black);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--black);
+      padding-bottom: 6px;
+      font-weight: 900;
+    }
+
+    .day-tag {
+      background: var(--black);
+      color: var(--yellow);
+      font-size: 0.75rem;
+      padding: 2px 7px;
+    }
+
+    .meal-slot {
+      background: #ffffff;
+      border: 2px solid var(--black);
+      padding: 8px 10px;
+    }
+
+    .meal-slot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+
+    .meal-type {
+      font-size: 0.72rem;
+      font-weight: 900;
+      background: var(--cyan);
+      border: 1.5px solid var(--black);
+      padding: 0 6px;
+    }
+
+    .meal-time {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #444444;
+    }
+
+    .meal-name {
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+
+    .meal-meta {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #333333;
+      margin-bottom: 6px;
+    }
+
+    .mini-btns {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 3px 8px;
+      background: var(--yellow);
+      border: 1.5px solid var(--black);
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: var(--pink); }
+
+    /* 장보기 체크리스트 */
+    .grocery-cats {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .grocery-cat-box {
+      background: var(--bg);
+      border: 2px solid var(--black);
+      box-shadow: 3px 3px 0 var(--black);
+      padding: 11px 12px;
+    }
+
+    .grocery-cat-box h3 {
+      font-size: 0.9rem;
+      font-weight: 900;
+      background: var(--yellow);
+      border: 2px solid var(--black);
+      display: inline-block;
+      padding: 1px 8px;
+      margin-bottom: 8px;
+    }
+
+    .grocery-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(17, 17, 17, 0.2);
+    }
+    .grocery-item:last-child { border-bottom: none; }
+
+    .grocery-item label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .grocery-item input { width: auto; accent-color: var(--black); }
+    .grocery-item.checked span.g-name { text-decoration: line-through; opacity: 0.55; }
+    .g-cost { font-size: 0.76rem; font-weight: 900; color: #222; white-space: nowrap; }
+
+    /* 레시피 모달 */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 17, 17, 0.75);
+      z-index: 3500;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background: var(--paper);
+      border: var(--border-thick);
+      box-shadow: 8px 8px 0 var(--black);
+      max-width: 540px;
+      width: 100%;
+      max-height: 88dvh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      background: var(--yellow);
+      border-bottom: 3px solid var(--black);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+    }
+
+    .modal-close {
+      background: var(--red);
+      color: #fff;
+      border: 2px solid var(--black);
+      width: 28px;
+      height: 28px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .modal-body { padding: 16px; font-size: 0.9rem; }
+    .modal-body ol { padding-left: 18px; margin-top: 8px; }
+    .modal-body li { margin-bottom: 6px; font-weight: 600; }
+
+    .bridge-box {
+      margin-top: 12px;
+      background: #f8f5ec;
+      border: 2px dashed var(--black);
+      padding: 10px 12px;
+    }
+
+    @media print {
+      body { background: #ffffff !important; padding: 0 !important; }
+      .header-actions, .mini-btns, .bridge-box, #generateBtn, #resetPrefBtn { display: none !important; }
+      .panel, .stat-box, .day-card, .grocery-cat-box { box-shadow: none !important; border: 2px solid #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="top-header">
+      <div>
+        <span class="brand-badge">LAB 31 · 맞춤 식단·장보기 목록 앱</span>
+        <h1>구성원·예산·조리 조건 맞춤 식단 &amp; 장보기 플래너</h1>
+        <p>인원수, 알레르기/기피 식재료, 예산 한도, 조리 시간·난이도, 기간(5일/7일)을 반영해 식단표·장보기 목록·레시피를 생성합니다.</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn primary" id="generateBtn">식단·장보기 생성</button>
+        <button type="button" class="btn" id="copyShoppingBtn">장보기 목록 복사</button>
+        <button type="button" class="btn" id="printPlanBtn">인쇄 / 저장</button>
+        <a href="index.html" class="btn dark">포트폴리오로</a>
+      </div>
+    </header>
+
+    <div class="summary-strip">
+      <div class="stat-box yellow">
+        <div class="k">예상 총 장보기 비용</div>
+        <div class="v" id="totalCostStat">0원</div>
+      </div>
+      <div class="stat-box cyan">
+        <div class="k">예산 대비 현황</div>
+        <div class="v" id="budgetStatusStat">-</div>
+      </div>
+      <div class="stat-box green">
+        <div class="k">장보기 체크 진행률</div>
+        <div class="v" id="groceryProgressStat">0 / 0 품목</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <!-- 좌측: 조건 설정 패널 -->
+      <div>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>1. 구성원 및 식단 조건</h2>
+            <span class="badge" id="memberBadge">2인 기준</span>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="memberCount">구성원 수 (명)</label>
+              <input type="number" id="memberCount" min="1" max="8" value="2">
+            </div>
+            <div>
+              <label class="field-label" for="dayCount">식단 기간</label>
+              <select id="dayCount">
+                <option value="5" selected>5일 식단 (평일 기준)</option>
+                <option value="7">7일 식단 (주간 전체)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="mealsPerDay">하루 끼니 구성</label>
+              <select id="mealsPerDay">
+                <option value="2">2끼 (아침·저녁 / 점심·저녁)</option>
+                <option value="3" selected>3끼 (아침·점심·저녁)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="budgetLimit">예산 한도 (원)</label>
+              <input type="number" id="budgetLimit" min="10000" step="5000" value="80000">
+            </div>
+          </div>
+
+          <label class="field-label">알레르기 · 제한 식재료 (선택 시 제외)</label>
+          <div class="chip-group" id="allergenChips">
+            <label class="chip-check"><input type="checkbox" value="계란"><span>계란</span></label>
+            <label class="chip-check"><input type="checkbox" value="유제품"><span>유제품</span></label>
+            <label class="chip-check"><input type="checkbox" value="갑각류"><span>갑각류/해산물</span></label>
+            <label class="chip-check"><input type="checkbox" value="견과류"><span>견과류</span></label>
+            <label class="chip-check"><input type="checkbox" value="돼지고기"><span>돼지고기</span></label>
+            <label class="chip-check"><input type="checkbox" value="매운맛"><span>매운맛 제외</span></label>
+          </div>
+
+          <label class="field-label" for="customExclude">추가 기피 식재료 (쉼표로 구분)</label>
+          <input type="text" id="customExclude" placeholder="예: 버섯, 오이, 고수">
+
+          <div class="two-col">
+            <div>
+              <label class="field-label" for="maxCookTime">최대 조리 시간</label>
+              <select id="maxCookTime">
+                <option value="15">15분 이내 (초간단)</option>
+                <option value="25" selected>25분 이내 (실용적)</option>
+                <option value="45">45분 이내 (여유 조리)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="cookStyle">조리 스타일</label>
+              <select id="cookStyle">
+                <option value="all" selected>균형 (간편 + 한식)</option>
+                <option value="quick">초간단 · 원팬 위주</option>
+                <option value="home">집밥 · 정성 요리</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mini-btns" style="margin-top: 14px;">
+            <button type="button" class="btn primary" style="flex:1;" id="applyConditionBtn">조건 반영 및 재생성</button>
+            <button type="button" class="btn" id="resetPrefBtn">초기화</button>
+          </div>
+
+          <div class="bridge-box">
+            <strong style="font-size: 0.84rem; display: block; margin-bottom: 4px;">외부 AI 프롬프트 내보내기</strong>
+            <p style="font-size: 0.76rem; color: #333; margin-bottom: 6px;">현재 설정된 인원·예산·알레르기·조리 조건을 외부 AI에 바로 붙여넣을 수 있도록 복사합니다.</p>
+            <button type="button" class="btn warn" style="width: 100%; justify-content: center;" id="copyDietPromptBtn">맞춤 식단 조건 프롬프트 복사</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 우측: 식단표 + 분류별 장보기 체크리스트 -->
+      <div>
+        <section class="panel">
+          <div class="panel-title">
+            <h2>2. 맞춤 식단표</h2>
+            <span class="badge" id="planMetaBadge">-</span>
+          </div>
+          <div class="meal-days-grid" id="mealDaysGrid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">
+            <h2>3. 분류별 장보기 목록</h2>
+            <span class="badge" id="groceryCountBadge">0개</span>
+          </div>
+          <div class="grocery-cats" id="groceryCats"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- 레시피 상세 모달 -->
+  <div class="modal-backdrop" id="recipeModal" role="dialog" aria-modal="true" aria-label="레시피 상세">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="recipeModalTitle">레시피</span>
+        <button type="button" class="modal-close" id="recipeModalClose">&times;</button>
+      </div>
+      <div class="modal-body" id="recipeModalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const RECIPES = [
+      {
+        id: 'kimchi-tofu-soup',
+        name: '두부 김치찌개',
+        slot: 'dinner',
+        minutes: 20,
+        style: 'home',
+        spicy: true,
+        allergens: ['돼지고기'],
+        baseCost: 7500,
+        ingredients: [
+          { name: '두부 1모', cat: '채소·두부', unitCost: 2200 },
+          { name: '묵은지 250g', cat: '채소·두부', unitCost: 2000 },
+          { name: '대파·양파', cat: '채소·두부', unitCost: 1500 },
+          { name: '돼지고기 앞다리 150g', cat: '정육·수산', unitCost: 3500 }
+        ],
+        steps: [
+          '냄비에 먹기 좋게 썬 재료와 양념을 넣고 중불에서 볶습니다.',
+          '육수나 물을 붓고 끓어오르면 두부를 넣어 7분간 더 끓입니다.',
+          '대파를 올리고 간을 맞춘 뒤 따뜻하게 냅니다.'
+        ]
+      },
+      {
+        id: 'egg-rice-bowl',
+        name: '간장 계란·대파 덮밥',
+        slot: 'breakfast',
+        minutes: 10,
+        style: 'quick',
+        spicy: false,
+        allergens: ['계란'],
+        baseCost: 3500,
+        ingredients: [
+          { name: '계란 3개', cat: '계란·유제품', unitCost: 1800 },
+          { name: '대파·양파', cat: '채소·두부', unitCost: 1200 },
+          { name: '밥·참기름·간장', cat: '곡물·양념', unitCost: 1500 }
+        ],
+        steps: [
+          '팬에 기름을 두르고 송송 썬 대파 향을 냅니다.',
+          '풀어둔 달걀을 붓고 반숙 정도로 익힙니다.',
+          '따뜻한 밥 위에 올리고 간장·참기름을 두릅니다.'
+        ]
+      },
+      {
+        id: 'tofu-steak-salad',
+        name: '구운 두부·샐러드 볼',
+        slot: 'lunch',
+        minutes: 15,
+        style: 'quick',
+        spicy: false,
+        allergens: [],
+        baseCost: 5200,
+        ingredients: [
+          { name: '부침두부 1모', cat: '채소·두부', unitCost: 2200 },
+          { name: '상추·방울토마토', cat: '채소·두부', unitCost: 2800 },
+          { name: '올리브오일·식초·깨', cat: '곡물·양념', unitCost: 1500 }
+        ],
+        steps: [
+          '두부 물기를 뺀 뒤 한입 크기로 썰어 노릇하게 굽습니다.',
+          '씻은 채소와 방울토마토를 접시에 담습니다.',
+          '두부를 올리고 드레싱을 뿌려 완성합니다.'
+        ]
+      },
+      {
+        id: 'shrimp-fried-rice',
+        name: '새우·채소 볶음밥',
+        slot: 'lunch',
+        minutes: 15,
+        style: 'quick',
+        spicy: false,
+        allergens: ['갑각류', '계란'],
+        baseCost: 6200,
+        ingredients: [
+          { name: '칵테일새우 150g', cat: '정육·수산', unitCost: 3800 },
+          { name: '당근·양파·파', cat: '채소·두부', unitCost: 1800 },
+          { name: '계란 2개', cat: '계란·유제품', unitCost: 1200 },
+          { name: '밥·굴소스', cat: '곡물·양념', unitCost: 1500 }
+        ],
+        steps: [
+          '다진 채소와 새우를 센 불에서 빠르게 볶습니다.',
+          '밥과 굴소스를 넣고 고슬고슬하게 볶아냅니다.'
+        ]
+      },
+      {
+        id: 'chicken-breast-curry',
+        name: '닭가슴살·채소 카레라이스',
+        slot: 'dinner',
+        minutes: 22,
+        style: 'home',
+        spicy: true,
+        allergens: ['유제품'],
+        baseCost: 6800,
+        ingredients: [
+          { name: '닭가슴살 250g', cat: '정육·수산', unitCost: 3600 },
+          { name: '감자·당근·양파', cat: '채소·두부', unitCost: 2400 },
+          { name: '카레블록·밥', cat: '곡물·양념', unitCost: 2200 }
+        ],
+        steps: [
+          '감자, 당근, 양파, 닭가슴살을 한입 크기로 썹니다.',
+          '재료를 볶다가 물을 붓고 익힌 뒤 카레를 풀어 농도를 맞춥니다.'
+        ]
+      },
+      {
+        id: 'oatmeal-yogurt-bowl',
+        name: '오트밀·요거트 과일볼',
+        slot: 'breakfast',
+        minutes: 8,
+        style: 'quick',
+        spicy: false,
+        allergens: ['유제품', '견과류'],
+        baseCost: 4400,
+        ingredients: [
+          { name: '오트밀 120g', cat: '곡물·양념', unitCost: 1500 },
+          { name: '플레인 요거트', cat: '계란·유제품', unitCost: 2200 },
+          { name: '바나나·사과', cat: '채소·두부', unitCost: 2500 }
+        ],
+        steps: [
+          '오트밀을 전자레인지나 냄비에서 살짝 불립니다.',
+          '요거트와 썬 과일을 올려 간편하게 즐깁니다.'
+        ]
+      },
+      {
+        id: 'soy-glazed-fish',
+        name: '고등어·무 조림',
+        slot: 'dinner',
+        minutes: 28,
+        style: 'home',
+        spicy: true,
+        allergens: ['갑각류'],
+        baseCost: 7800,
+        ingredients: [
+          { name: '손질 고등어 1팩', cat: '정육·수산', unitCost: 4200 },
+          { name: '무 1/3토막·대파', cat: '채소·두부', unitCost: 2000 },
+          { name: '간장·고춧가루·마늘', cat: '곡물·양념', unitCost: 1500 }
+        ],
+        steps: [
+          '냄비 바닥에 무를 깔고 양념장을 넣어 먼저 끓입니다.',
+          '고등어와 대파를 올리고 조림장이 자작해질 때까지 졸입니다.'
+        ]
+      },
+      {
+        id: 'tuna-avocado-bibim',
+        name: '참치·아보카도 비빔밥',
+        slot: 'lunch',
+        minutes: 12,
+        style: 'quick',
+        spicy: false,
+        allergens: [],
+        baseCost: 6500,
+        ingredients: [
+          { name: '참치캔 1개', cat: '정육·수산', unitCost: 2400 },
+          { name: '아보카도·상추', cat: '채소·두부', unitCost: 3200 },
+          { name: '밥·참기름·김가루', cat: '곡물·양념', unitCost: 1600 }
+        ],
+        steps: [
+          '아보카도와 상추를 먹기 좋게 자르고 참치 기름을 뺍니다.',
+          '밥 위에 재료를 올리고 참기름과 김가루를 더해 비빕니다.'
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'taeyang_sikdan_state_v1';
+    let currentPlan = [];
+    let checkedGroceries = {};
+
+    function getConditions() {
+      const members = Math.max(1, Math.min(8, Number(document.getElementById('memberCount').value) || 2));
+      const days = Number(document.getElementById('dayCount').value) || 5;
+      const mealsPerDay = Number(document.getElementById('mealsPerDay').value) || 3;
+      const budget = Math.max(5000, Number(document.getElementById('budgetLimit').value) || 80000);
+      const maxTime = Number(document.getElementById('maxCookTime').value) || 25;
+      const style = document.getElementById('cookStyle').value;
+
+      const selectedAllergens = Array.from(document.querySelectorAll('#allergenChips input:checked')).map((el) => el.value);
+      const customRaw = document.getElementById('customExclude').value;
+      const customExcludes = customRaw
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      return { members, days, mealsPerDay, budget, maxTime, style, selectedAllergens, customExcludes };
+    }
+
+    function filterRecipes(cond) {
+      const noSpicy = cond.selectedAllergens.includes('매운맛');
+      const allergenSet = cond.selectedAllergens.filter((a) => a !== '매운맛');
+
+      let pool = RECIPES.filter((r) => {
+        if (noSpicy && r.spicy) return false;
+        if (r.allergens.some((a) => allergenSet.includes(a))) return false;
+        if (cond.customExcludes.some((ex) => r.name.includes(ex) || r.ingredients.some((ing) => ing.name.includes(ex)))) {
+          return false;
+        }
+        return true;
+      });
+
+      const timeFiltered = pool.filter((r) => r.minutes <= cond.maxTime + 10);
+      if (timeFiltered.length >= 2) pool = timeFiltered;
+
+      if (cond.style !== 'all') {
+        const styleFiltered = pool.filter((r) => r.style === cond.style);
+        if (styleFiltered.length >= 2) pool = styleFiltered;
+      }
+
+      return pool.length ? pool : RECIPES;
+    }
+
+    function pickRecipe(pool, slot, dayIdx, slotIdx, offset = 0) {
+      const slotMatch = pool.filter((r) => r.slot === slot);
+      const candidates = slotMatch.length ? slotMatch : pool;
+      const idx = (dayIdx * 3 + slotIdx + offset) % candidates.length;
+      return candidates[idx];
+    }
+
+    function generatePlan(shuffleOffset = 0) {
+      const cond = getConditions();
+      const pool = filterRecipes(cond);
+      const slots = cond.mealsPerDay === 3
+        ? [
+            { key: 'breakfast', label: '아침' },
+            { key: 'lunch', label: '점심' },
+            { key: 'dinner', label: '저녁' }
+          ]
+        : [
+            { key: 'lunch', label: '점심' },
+            { key: 'dinner', label: '저녁' }
+          ];
+
+      const dayNames = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
+      currentPlan = [];
+
+      for (let d = 0; d < cond.days; d++) {
+        const meals = slots.map((s, sIdx) => ({
+          slotKey: s.key,
+          slotLabel: s.label,
+          recipe: pickRecipe(pool, s.key, d, sIdx, shuffleOffset + d)
+        }));
+        currentPlan.push({
+          dayIndex: d,
+          dayLabel: dayNames[d % dayNames.length],
+          meals
+        });
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    function swapMeal(dayIdx, mealIdx) {
+      const cond = getConditions();
+      const pool = filterRecipes(cond);
+      const target = currentPlan[dayIdx]?.meals[mealIdx];
+      if (!target) return;
+      const currentId = target.recipe.id;
+      const alternatives = pool.filter((r) => r.id !== currentId);
+      if (!alternatives.length) return;
+      const nextIdx = (dayIdx + mealIdx + Math.floor(Math.random() * alternatives.length)) % alternatives.length;
+      target.recipe = alternatives[nextIdx];
+      saveState();
+      renderAll();
+    }
+
+    function buildGroceryList(cond) {
+      const scale = Math.max(1, cond.members * (cond.days / 5) * 0.65);
+      const grouped = {};
+      let totalCost = 0;
+      let totalCount = 0;
+
+      currentPlan.forEach((day) => {
+        day.meals.forEach((m) => {
+          m.recipe.ingredients.forEach((ing) => {
+            const key = ing.name;
+            const estCost = Math.round((ing.unitCost * scale) / 100) * 100;
+            if (!grouped[ing.cat]) grouped[ing.cat] = {};
+            if (!grouped[ing.cat][key]) {
+              grouped[ing.cat][key] = { name: key, cat: ing.cat, cost: estCost, count: 1 };
+              totalCost += estCost;
+              totalCount++;
+            } else {
+              grouped[ing.cat][key].count++;
+            }
+          });
+        });
+      });
+
+      return { grouped, totalCost, totalCount };
+    }
+
+    function renderAll() {
+      const cond = getConditions();
+      document.getElementById('memberBadge').textContent = `${cond.members}인 기준`;
+      document.getElementById('planMetaBadge').textContent = `${cond.days}일 · 하루 ${cond.mealsPerDay}끼 · 최대 ${cond.maxTime}분`;
+
+      const daysGrid = document.getElementById('mealDaysGrid');
+      daysGrid.innerHTML = currentPlan.map((day, dIdx) => `
+        <article class="day-card">
+          <div class="day-header">
+            <span>${day.dayLabel}</span>
+            <span class="day-tag">DAY ${dIdx + 1}</span>
+          </div>
+          ${day.meals.map((m, mIdx) => `
+            <div class="meal-slot">
+              <div class="meal-slot-top">
+                <span class="meal-type">${m.slotLabel}</span>
+                <span class="meal-time">약 ${m.recipe.minutes}분 · ${m.recipe.style === 'quick' ? '간편' : '집밥'}</span>
+              </div>
+              <div class="meal-name">${m.recipe.name}</div>
+              <div class="meal-meta">재료: ${m.recipe.ingredients.map((i) => i.name).join(', ')}</div>
+              <div class="mini-btns">
+                <button type="button" class="mini-btn" data-recipe-id="${m.recipe.id}">레시피 보기</button>
+                <button type="button" class="mini-btn" data-swap="${dIdx}:${mIdx}">메뉴 교체</button>
+              </div>
+            </div>
+          `).join('')}
+        </article>
+      `).join('');
+
+      const { grouped, totalCost, totalCount } = buildGroceryList(cond);
+      const catsEl = document.getElementById('groceryCats');
+      const catNames = Object.keys(grouped);
+
+      let checkedNum = 0;
+      catsEl.innerHTML = catNames.map((cat) => {
+        const items = Object.values(grouped[cat]);
+        return `
+          <div class="grocery-cat-box">
+            <h3>${cat}</h3>
+            ${items.map((item) => {
+              const idKey = `${cat}__${item.name}`;
+              const isChecked = !!checkedGroceries[idKey];
+              if (isChecked) checkedNum++;
+              return `
+                <div class="grocery-item ${isChecked ? 'checked' : ''}">
+                  <label>
+                    <input type="checkbox" data-gkey="${idKey}" ${isChecked ? 'checked' : ''}>
+                    <span class="g-name">${item.name}${item.count > 1 ? ` (×${item.count})` : ''}</span>
+                  </label>
+                  <span class="g-cost">${item.cost.toLocaleString()}원</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('totalCostStat').textContent = `${totalCost.toLocaleString()}원`;
+      const diff = cond.budget - totalCost;
+      const budgetStat = document.getElementById('budgetStatusStat');
+      if (diff >= 0) {
+        budgetStat.textContent = `예산 내 (${diff.toLocaleString()}원 여유)`;
+        budgetStat.style.color = '#0b6e37';
+      } else {
+        budgetStat.textContent = `예산 초과 (+${Math.abs(diff).toLocaleString()}원)`;
+        budgetStat.style.color = '#b91c1c';
+      }
+
+      document.getElementById('groceryProgressStat').textContent = `${checkedNum} / ${totalCount} 품목`;
+      document.getElementById('groceryCountBadge').textContent = `${totalCount}개 품목`;
+
+      daysGrid.querySelectorAll('[data-recipe-id]').forEach((btn) => {
+        btn.addEventListener('click', () => openRecipeModal(btn.dataset.recipeId));
+      });
+      daysGrid.querySelectorAll('[data-swap]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [d, m] = btn.dataset.swap.split(':').map(Number);
+          swapMeal(d, m);
+        });
+      });
+      catsEl.querySelectorAll('input[type="checkbox"][data-gkey]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          checkedGroceries[cb.dataset.gkey] = cb.checked;
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function openRecipeModal(recipeId) {
+      const r = RECIPES.find((item) => item.id === recipeId);
+      if (!r) return;
+      document.getElementById('recipeModalTitle').textContent = `${r.name} (조리 약 ${r.minutes}분)`;
+      document.getElementById('recipeModalBody').innerHTML = `
+        <p style="font-weight:800;margin-bottom:8px;">필요 재료: ${r.ingredients.map((i) => i.name).join(', ')}</p>
+        <strong style="font-size:0.9rem;">조리 순서</strong>
+        <ol>${r.steps.map((s) => `<li>${s}</li>`).join('')}</ol>
+      `;
+      document.getElementById('recipeModal').classList.add('open');
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          cond: getConditions(),
+          plan: currentPlan,
+          checked: checkedGroceries
+        }));
+      } catch (_) {}
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (parsed.cond) {
+          document.getElementById('memberCount').value = parsed.cond.members || 2;
+          document.getElementById('dayCount').value = parsed.cond.days || 5;
+          document.getElementById('mealsPerDay').value = parsed.cond.mealsPerDay || 3;
+          document.getElementById('budgetLimit').value = parsed.cond.budget || 80000;
+          document.getElementById('maxCookTime').value = parsed.cond.maxTime || 25;
+          document.getElementById('cookStyle').value = parsed.cond.style || 'all';
+          document.getElementById('customExclude').value = (parsed.cond.customExcludes || []).join(', ');
+          document.querySelectorAll('#allergenChips input').forEach((cb) => {
+            cb.checked = (parsed.cond.selectedAllergens || []).includes(cb.value);
+          });
+        }
+        if (Array.isArray(parsed.plan) && parsed.plan.length) {
+          currentPlan = parsed.plan;
+          checkedGroceries = parsed.checked || {};
+          return true;
+        }
+      } catch (_) {}
+      return false;
+    }
+
+    document.getElementById('generateBtn').addEventListener('click', () => generatePlan(Math.floor(Math.random() * 5) + 1));
+    document.getElementById('applyConditionBtn').addEventListener('click', () => generatePlan(0));
+    document.getElementById('resetPrefBtn').addEventListener('click', () => {
+      document.getElementById('memberCount').value = 2;
+      document.getElementById('dayCount').value = 5;
+      document.getElementById('mealsPerDay').value = 3;
+      document.getElementById('budgetLimit').value = 80000;
+      document.getElementById('maxCookTime').value = 25;
+      document.getElementById('cookStyle').value = 'all';
+      document.getElementById('customExclude').value = '';
+      document.querySelectorAll('#allergenChips input').forEach((cb) => { cb.checked = false; });
+      checkedGroceries = {};
+      generatePlan(0);
+    });
+
+    document.getElementById('copyShoppingBtn').addEventListener('click', async () => {
+      const cond = getConditions();
+      const { grouped, totalCost } = buildGroceryList(cond);
+      const lines = [`[맞춤 장보기 목록 · ${cond.members}인 ${cond.days}일 · 예상 ${totalCost.toLocaleString()}원]`];
+      Object.keys(grouped).forEach((cat) => {
+        lines.push(`\n■ ${cat}`);
+        Object.values(grouped[cat]).forEach((item) => {
+          const mark = checkedGroceries[`${cat}__${item.name}`] ? '[v]' : '[ ]';
+          lines.push(`${mark} ${item.name} (${item.cost.toLocaleString()}원)`);
+        });
+      });
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        alert('장보기 목록이 클립보드에 복사되었습니다.');
+      } catch (_) {
+        prompt('아래 장보기 목록을 복사하세요:', text);
+      }
+    });
+
+    document.getElementById('copyDietPromptBtn').addEventListener('click', async () => {
+      const cond = getConditions();
+      const excludes = [...cond.selectedAllergens, ...cond.customExcludes].join(', ') || '없음';
+      const promptStr = [
+        `구성원 ${cond.members}명, 기간 ${cond.days}일, 하루 ${cond.mealsPerDay}끼 기준으로 맞춤 식단표와 분류별 장보기 목록을 짜주세요.`,
+        `- 예산 한도: ${cond.budget.toLocaleString()}원`,
+        `- 제외/알레르기 식재료: ${excludes}`,
+        `- 최대 조리 시간: ${cond.maxTime}분 / 스타일: ${cond.style}`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(promptStr);
+        alert('조건 프롬프트가 복사되었습니다.');
+      } catch (_) {
+        prompt('아래 프롬프트를 복사하세요:', promptStr);
+      }
+    });
+
+    document.getElementById('printPlanBtn').addEventListener('click', () => window.print());
+    document.getElementById('recipeModalClose').addEventListener('click', () => document.getElementById('recipeModal').classList.remove('open'));
+    document.getElementById('recipeModal').addEventListener('click', (e) => {
+      if (e.target.id === 'recipeModal') e.currentTarget.classList.remove('open');
+    });
+
+    if (!loadState()) {
+      generatePlan(0);
+    } else {
+      renderAll();
+    }
+  </script>
+</body>
+</html>
