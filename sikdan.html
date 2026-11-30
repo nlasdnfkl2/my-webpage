@@ -310,7 +310,6 @@
     .g-qty { font-size: 0.73rem; font-weight: 800; color: #444; display: block; }
     .g-price { font-size: 0.76rem; font-weight: 900; white-space: nowrap; }
 
-    /* 상세 재료 & 레시피 모달 */
     .modal-bg {
       display: none;
       position: fixed;
@@ -354,6 +353,14 @@
     }
 
     .modal-content { padding: 16px; font-size: 0.88rem; }
+    .modal-thumb {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border: 2px solid var(--black);
+      margin-bottom: 10px;
+      display: block;
+    }
     .ing-table {
       width: 100%;
       border-collapse: collapse;
@@ -382,12 +389,12 @@
   <div class="container">
     <header class="top-header">
       <div>
-        <span class="brand-tag">LAB 31 · 생성형 식단 &amp; 상세 재료 플래너</span>
+        <span class="brand-tag">LAB 31 · 맞춤 식단 &amp; 장보기 플래너</span>
         <h1>매번 새로 조합되는 맞춤 식단 &amp; 장보기 목록</h1>
         <p>구성원 수, 알레르기·기피 재료, 보유 재료, 예산, 조리 시간·스타일을 반영해 매번 새로운 식단과 상세 재료를 생성합니다.</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn primary" id="genNewBtn">새 식단 조합 생성</button>
+        <button type="button" class="btn primary" id="genNewBtn">새 식단 재생성</button>
         <button type="button" class="btn accent" id="copyListBtn">장보기 목록 복사</button>
         <button type="button" class="btn" id="printBtn">인쇄 / 저장</button>
         <a href="index.html" class="btn dark">포트폴리오</a>
@@ -408,7 +415,7 @@
         <div class="v" id="checkStat">0 / 0</div>
       </div>
       <div class="stat-card c4">
-        <div class="k">생성 조합 번호</div>
+        <div class="k">생성 조합 회차</div>
         <div class="v" id="seedStat">#001</div>
       </div>
     </div>
@@ -511,7 +518,6 @@
     </div>
   </div>
 
-  <!-- 상세 재료 & 레시피 모달 -->
   <div class="modal-bg" id="detailModal" role="dialog" aria-modal="true" aria-label="상세 재료 및 레시피">
     <div class="modal-box">
       <div class="modal-top">
@@ -526,7 +532,6 @@
     const DAY_LABELS = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
     const DAY_VIBES = ['활기찬 시작', '가벼운 리듬', '든든한 균형', '산뜻한 전환', '주말 전 에너지', '여유로운 한 끼', '따뜻한 마무리'];
 
-    // 생성형 조합용 재료 풀
     const PROTEINS = [
       { key: 'tofu', name: '부침두부', unit: '모', perPerson: 0.5, cat: '채소·두부', cost: 2200, allergens: [], spice: false },
       { key: 'egg', name: '계란', unit: '개', perPerson: 1.5, cat: '계란·유제품', cost: 450, allergens: ['계란'], spice: false },
@@ -563,10 +568,132 @@
       { name: '허브·올리브오일 양념', cat: '곡물·양념', cost: 800, spice: false }
     ];
 
-    const STORAGE_KEY = 'taeyang_sikdan_gen_v2';
-    let generationSeed = 1;
+    const STORAGE_KEY = 'taeyang_sikdan_gen_v3';
+    let generationSeed = Math.floor(Math.random() * 900) + 10;
+    let externalRecipes = [];
     let currentDays = [];
     let checkedMap = {};
+
+    function randInt(max) {
+      generationSeed = (generationSeed * 1664525 + 1013904223) % 2147483647;
+      return generationSeed % Math.max(1, max);
+    }
+
+    function classifyCategory(rawIng) {
+      const s = rawIng.toLowerCase();
+      if (/chicken|beef|pork|lamb|turkey|salmon|tuna|shrimp|prawn|fish|crab|meat|bacon|sausage/.test(s)) return '정육·수산';
+      if (/egg|milk|cheese|butter|cream|yogurt|curd/.test(s)) return '계란·유제품';
+      if (/rice|flour|bread|pasta|noodle|oat|soy|oil|vinegar|sugar|salt|garlic|pepper|sauce/.test(s)) return '곡물·양념';
+      return '채소·두부';
+    }
+
+    function detectAllergens(text) {
+      const lower = text.toLowerCase();
+      const found = [];
+      if (/egg/.test(lower)) found.push('계란');
+      if (/milk|cheese|butter|cream|yogurt/.test(lower)) found.push('유제품');
+      if (/shrimp|prawn|crab|fish|salmon|tuna|seafood|mussel|clam|squid/.test(lower)) found.push('해산물');
+      if (/nut|almond|peanut|walnut|cashew|pecan|hazelnut/.test(lower)) found.push('견과류');
+      if (/pork|bacon|ham/.test(lower)) found.push('돼지고기');
+      return found;
+    }
+
+    async function fetchExternalRecipes() {
+      const collected = [];
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3800);
+
+      try {
+        const [dummyRes, mealRes] = await Promise.allSettled([
+          fetch('https://dummyjson.com/recipes?limit=20', { signal: controller.signal }),
+          fetch('https://www.themealdb.com/api/json/v1/1/search.php?s=chicken', { signal: controller.signal })
+        ]);
+        clearTimeout(timer);
+
+        if (dummyRes.status === 'fulfilled' && dummyRes.value.ok) {
+          const dJson = await dummyRes.value.json();
+          if (Array.isArray(dJson.recipes)) {
+            dJson.recipes.forEach((rec) => {
+              const ings = (rec.ingredients || []).slice(0, 4).map((ingStr) => ({
+                name: ingStr,
+                qtyText: '적당량',
+                cat: classifyCategory(ingStr),
+                unitCost: 1400,
+                scaleQty: 1
+              }));
+              const blob = `${rec.name} ${(rec.ingredients || []).join(' ')} ${(rec.tags || []).join(' ')}`;
+              const totalMins = (Number(rec.prepTimeMinutes) || 10) + (Number(rec.cookTimeMinutes) || 12);
+              const mealTypes = Array.isArray(rec.mealType) ? rec.mealType.map((t) => t.toLowerCase()) : [];
+              let slot = 'lunch';
+              if (mealTypes.some((t) => t.includes('breakfast'))) slot = 'breakfast';
+              else if (mealTypes.some((t) => t.includes('dinner'))) slot = 'dinner';
+
+              collected.push({
+                id: `ext-dj-${rec.id}`,
+                slot,
+                slotLabel: slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁',
+                name: rec.name,
+                mins: totalMins,
+                style: totalMins <= 18 ? 'quick' : 'home',
+                spicy: /chili|spicy|pepper|curry|jalapeno/i.test(blob),
+                allergens: detectAllergens(blob),
+                image: rec.image || '',
+                ingredients: ings.length ? ings : [{ name: '기본 재료', qtyText: '1회분', cat: '채소·두부', unitCost: 2000, scaleQty: 1 }],
+                steps: Array.isArray(rec.instructions) && rec.instructions.length
+                  ? rec.instructions.slice(0, 4)
+                  : ['재료를 손질한 뒤 조리합니다.']
+              });
+            });
+          }
+        }
+
+        if (mealRes.status === 'fulfilled' && mealRes.value.ok) {
+          const mJson = await mealRes.value.json();
+          if (Array.isArray(mJson.meals)) {
+            mJson.meals.slice(0, 12).forEach((meal) => {
+              const ings = [];
+              for (let i = 1; i <= 4; i++) {
+                const ingName = meal[`strIngredient${i}`];
+                const measure = meal[`strMeasure${i}`];
+                if (ingName && ingName.trim()) {
+                  ings.push({
+                    name: ingName.trim(),
+                    qtyText: (measure && measure.trim()) || '1회분',
+                    cat: classifyCategory(ingName),
+                    unitCost: 1600,
+                    scaleQty: 1
+                  });
+                }
+              }
+              const blob = `${meal.strMeal} ${ings.map((x) => x.name).join(' ')} ${meal.strCategory || ''}`;
+              const rawSteps = (meal.strInstructions || '')
+                .split(/\r?\n|\.\s+/)
+                .map((s) => s.trim())
+                .filter((s) => s.length > 4)
+                .slice(0, 4);
+
+              collected.push({
+                id: `ext-mdb-${meal.idMeal}`,
+                slot: 'dinner',
+                slotLabel: '저녁',
+                name: meal.strMeal,
+                mins: 24,
+                style: 'home',
+                spicy: /chili|spicy|curry|cayenne/i.test(blob),
+                allergens: detectAllergens(blob),
+                image: meal.strMealThumb || '',
+                ingredients: ings.length ? ings : [{ name: '닭고기', qtyText: '200g', cat: '정육·수산', unitCost: 3000, scaleQty: 1 }],
+                steps: rawSteps.length ? rawSteps : ['재료를 준비해 순서대로 조리합니다.']
+              });
+            });
+          }
+        }
+      } catch (_) {
+        clearTimeout(timer);
+      }
+
+      externalRecipes = collected;
+    }
 
     function getOpts() {
       const members = Math.max(1, Math.min(8, Number(document.getElementById('memberInput').value) || 2));
@@ -588,15 +715,11 @@
     function isBlocked(itemName, allergens, spice, opts) {
       if (opts.excludes.includes('매운맛') && spice) return true;
       if (allergens.some((a) => opts.excludes.includes(a))) return true;
-      if (opts.avoidList.some((av) => itemName.includes(av))) return true;
+      if (opts.avoidList.some((av) => itemName.toLowerCase().includes(av.toLowerCase()))) return true;
       return false;
     }
 
-    function createDish(slot, opts, idx) {
-      const r1 = (generationSeed * 7 + idx * 13) % 997;
-      const r2 = (generationSeed * 19 + idx * 29) % 991;
-      const r3 = (generationSeed * 31 + idx * 11) % 983;
-
+    function buildGeneratedDish(slot, opts) {
       let protPool = PROTEINS.filter((p) => !isBlocked(p.name, p.allergens, p.spice, opts));
       if (!protPool.length) protPool = [PROTEINS[0]];
 
@@ -616,10 +739,10 @@
       if (!basePool.length) basePool = BASES_AND_COOKS.filter((b) => b.slot === slot);
       if (!basePool.length) basePool = [BASES_AND_COOKS[0]];
 
-      const base = basePool[r1 % basePool.length];
-      const prot = protPool[r2 % protPool.length];
-      const veg = vegPool[r3 % vegPool.length];
-      const sauce = saucePool[(r1 + r2) % saucePool.length];
+      const base = basePool[randInt(basePool.length)];
+      const prot = protPool[randInt(protPool.length)];
+      const veg = vegPool[randInt(vegPool.length)];
+      const sauce = saucePool[randInt(saucePool.length)];
 
       const protQty = Math.max(1, Math.round(prot.perPerson * opts.members * 10) / 10);
       const vegQty = Math.max(1, Math.round(veg.perPerson * opts.members * 10) / 10);
@@ -630,28 +753,54 @@
         { name: sauce.name, qtyText: `${opts.members}인분 분량`, cat: sauce.cat, unitCost: sauce.cost, scaleQty: 1 }
       ];
 
-      const dishName = `${prot.name}·${veg.name} ${base.title}`;
-      const steps = [
-        `인원(${opts.members}명)에 맞춰 ${prot.name} ${protQty}${prot.unit}와 ${veg.name} ${vegQty}${veg.unit}를 준비합니다.`,
-        base.verb,
-        `${sauce.name}으로 간을 맞추고 접시에 담아 마무리합니다.`
-      ];
-
       return {
-        id: `${slot}-${prot.key}-${veg.key}-${r1}`,
+        id: `gen-${slot}-${prot.key}-${veg.key}-${randInt(10000)}`,
         slot,
         slotLabel: slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁',
-        name: dishName,
+        name: `${prot.name}·${veg.name} ${base.title}`,
         mins: Math.min(opts.maxMins, base.mins),
         style: base.style,
+        image: '',
         ingredients: detailedIngredients,
-        steps
+        steps: [
+          `인원(${opts.members}명)에 맞춰 ${prot.name} ${protQty}${prot.unit}와 ${veg.name} ${vegQty}${veg.unit}를 준비합니다.`,
+          base.verb,
+          `${sauce.name}으로 간을 맞추고 접시에 담아 마무리합니다.`
+        ]
       };
+    }
+
+    function createDishForSlot(slot, opts) {
+      const compatibleExt = externalRecipes.filter((r) => {
+        if (isBlocked(r.name, r.allergens, r.spicy, opts)) return false;
+        if (r.ingredients.some((ing) => opts.avoidList.some((av) => ing.name.toLowerCase().includes(av.toLowerCase())))) return false;
+        if (r.mins > opts.maxMins + 10) return false;
+        if (opts.style !== 'mix' && r.style !== opts.style) return false;
+        return true;
+      });
+
+      if (compatibleExt.length && randInt(100) < 55) {
+        const picked = compatibleExt[randInt(compatibleExt.length)];
+        const memberFactor = Math.max(1, opts.members * 0.5);
+        return {
+          ...picked,
+          id: `${picked.id}-${randInt(9999)}`,
+          slot,
+          slotLabel: slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁',
+          mins: Math.min(opts.maxMins, picked.mins),
+          ingredients: picked.ingredients.map((ing) => ({
+            ...ing,
+            scaleQty: Math.round(ing.scaleQty * memberFactor * 10) / 10
+          }))
+        };
+      }
+
+      return buildGeneratedDish(slot, opts);
     }
 
     function generateMeals(bumpSeed = true) {
       if (bumpSeed) {
-        generationSeed = ((generationSeed + Math.floor(Math.random() * 89) + 1) % 999) || 1;
+        generationSeed = ((generationSeed + Math.floor(Math.random() * 97) + 13) % 999) || 1;
       }
       const opts = getOpts();
       const slots = opts.mealsPerDay === 3 ? ['breakfast', 'lunch', 'dinner'] : ['lunch', 'dinner'];
@@ -661,8 +810,8 @@
         currentDays.push({
           dayIndex: d,
           dayLabel: DAY_LABELS[d % DAY_LABELS.length],
-          vibe: DAY_VIBES[(generationSeed + d) % DAY_VIBES.length],
-          meals: slots.map((s, sIdx) => createDish(s, opts, d * 5 + sIdx))
+          vibe: DAY_VIBES[(generationSeed + d + randInt(5)) % DAY_VIBES.length],
+          meals: slots.map((s) => createDishForSlot(s, opts))
         });
       }
 
@@ -671,11 +820,11 @@
     }
 
     function replaceOneMeal(dIdx, mIdx) {
-      generationSeed = ((generationSeed + 7) % 999) || 1;
+      generationSeed = ((generationSeed + 17) % 999) || 1;
       const opts = getOpts();
       const target = currentDays[dIdx]?.meals[mIdx];
       if (!target) return;
-      currentDays[dIdx].meals[mIdx] = createDish(target.slot, opts, dIdx * 11 + mIdx + 3);
+      currentDays[dIdx].meals[mIdx] = createDishForSlot(target.slot, opts);
       saveAll();
       renderAll();
     }
@@ -688,7 +837,7 @@
       currentDays.forEach((day) => {
         day.meals.forEach((m) => {
           m.ingredients.forEach((ing) => {
-            const inPantry = opts.pantryList.some((p) => ing.name.includes(p) || p.includes(ing.name));
+            const inPantry = opts.pantryList.some((p) => ing.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(ing.name.toLowerCase()));
             const rawCost = inPantry ? 0 : Math.round((ing.unitCost * ing.scaleQty) / 100) * 100;
 
             if (!byCat[ing.cat]) byCat[ing.cat] = {};
@@ -758,14 +907,13 @@
               const k = `${cat}__${it.name}`;
               const checked = !!checkedMap[k];
               if (checked) checkedCnt++;
-              const qtyLabel = Number.isInteger(it.totalQty) ? `${it.totalQty}${it.unit}` : `${it.totalQty}${it.unit}`;
               return `
                 <div class="g-row ${checked ? 'done' : ''}">
                   <label>
                     <input type="checkbox" data-gkey="${k}" ${checked ? 'checked' : ''}>
                     <span>
                       <span class="g-label-main">${it.name}</span>
-                      <span class="g-qty">누적 수량: ${qtyLabel}${it.inPantry ? ' · 보유재료' : ''}</span>
+                      <span class="g-qty">누적 수량: ${it.totalQty}${it.unit}${it.inPantry ? ' · 보유재료' : ''}</span>
                     </span>
                   </label>
                   <span class="g-price">${it.inPantry ? '0원(보유)' : `${it.cost.toLocaleString()}원`}</span>
@@ -797,6 +945,7 @@
           if (!meal) return;
           document.getElementById('modalTitle').textContent = `${meal.name} · 상세 재료 및 조리법`;
           document.getElementById('modalBody').innerHTML = `
+            ${meal.image ? `<img src="${meal.image}" alt="${meal.name}" class="modal-thumb">` : ''}
             <p style="font-weight:800;">구분: ${meal.slotLabel} | 예상 조리 시간: 약 ${meal.mins}분</p>
             <table class="ing-table">
               <thead><tr><th>재료명</th><th>분량</th><th>분류</th><th>예상 금액</th></tr></thead>
@@ -873,8 +1022,13 @@
       return false;
     }
 
-    document.getElementById('genNewBtn').addEventListener('click', () => generateMeals(true));
+    document.getElementById('genNewBtn').addEventListener('click', async () => {
+      if (!externalRecipes.length) await fetchExternalRecipes();
+      generateMeals(true);
+    });
+
     document.getElementById('applyBtn').addEventListener('click', () => generateMeals(true));
+
     document.getElementById('resetBtn').addEventListener('click', () => {
       document.getElementById('memberInput').value = 2;
       document.getElementById('daysSelect').value = 5;
@@ -886,7 +1040,7 @@
       document.getElementById('pantryInput').value = '';
       document.querySelectorAll('#excludeChips input').forEach((cb) => { cb.checked = false; });
       checkedMap = {};
-      generationSeed = 1;
+      generationSeed = Math.floor(Math.random() * 900) + 10;
       generateMeals(false);
     });
 
@@ -916,11 +1070,18 @@
       if (e.target.id === 'detailModal') e.currentTarget.classList.remove('open');
     });
 
-    if (!loadAll()) {
-      generateMeals(false);
-    } else {
-      renderAll();
-    }
+    (async function init() {
+      const restored = loadAll();
+      if (!restored) {
+        generateMeals(false);
+      } else {
+        renderAll();
+      }
+      await fetchExternalRecipes();
+      if (!restored) {
+        generateMeals(true);
+      }
+    })();
   </script>
 </body>
 </html>
