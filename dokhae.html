@@ -124,7 +124,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      margin: 8px 0 14px;
+      margin: 8px 0 10px;
     }
 
     .level-btn {
@@ -138,6 +138,15 @@
     }
 
     .level-btn.active { background: var(--yellow); box-shadow: 2px 2px 0 var(--black); }
+
+    .level-desc {
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 2px solid var(--black);
+      padding: 7px 10px;
+      margin-bottom: 10px;
+    }
 
     .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
@@ -256,7 +265,7 @@
     <header class="top-header">
       <div>
         <h1>맞춤형 독해 지원 웹 앱</h1>
-        <p>읽기 자료와 학년 수준을 고르면 수준별 지문, 단어장, 본문 기반 퀴즈 3문항을 만듭니다.</p>
+        <p>읽기 자료와 학년 수준을 고르면 수준별 지문, 단어장, 핵심 확인 퀴즈 3문항을 만듭니다.</p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn primary" id="printBtn">인쇄 / PDF</button>
@@ -289,6 +298,7 @@
             <button type="button" class="level-btn" data-lv="mid">중학교</button>
             <button type="button" class="level-btn" data-lv="high">고등학교</button>
           </div>
+          <div class="level-desc" id="levelDesc">핵심 의미를 유지하면서 초등 고학년이 읽기 자연스럽게 정리합니다.</div>
 
           <div class="action-row">
             <button type="button" class="btn primary" id="convertBtn">지문 변환 &amp; 퀴즈 생성</button>
@@ -330,11 +340,36 @@
     };
 
     const LEVELS = {
-      e12: { label: '초등 1~2학년', polite: true },
-      e34: { label: '초등 3~4학년', polite: false },
-      e56: { label: '초등 5~6학년', polite: false },
-      mid: { label: '중학교', polite: false },
-      high: { label: '고등학교', polite: false }
+      e12: {
+        label: '초등 1~2학년',
+        desc: '짧고 쉬운 문장과 부드러운 해요체로 풀어 씁니다.',
+        polite: true,
+        focus: '쉬운 말과 친근한 설명'
+      },
+      e34: {
+        label: '초등 3~4학년',
+        desc: '긴 문장을 나누고 어려운 낱말을 쉬운 표현으로 바꿉니다.',
+        polite: false,
+        focus: '문장 구조와 핵심 사실 파악'
+      },
+      e56: {
+        label: '초등 5~6학년',
+        desc: '핵심 의미를 유지하면서 초등 고학년이 읽기 자연스럽게 정리합니다.',
+        polite: false,
+        focus: '중심 생각과 근거 연결'
+      },
+      mid: {
+        label: '중학교',
+        desc: '인과·대비 관계를 분명히 드러내고 설명문 어휘로 다듬습니다.',
+        polite: false,
+        focus: '원인과 결과·주제 요약'
+      },
+      high: {
+        label: '고등학교',
+        desc: '논리적 구조와 핵심 개념의 함의를 압축적으로 정리합니다.',
+        polite: false,
+        focus: '핵심 명제와 추론적 이해'
+      }
     };
 
     const GLOSSARY = [
@@ -356,6 +391,14 @@
       { re: /자리 잡았다/g, easy: '자리를 잡았다', lv: ['e12'] }
     ];
 
+    const LEVEL_UP_PHRASES = [
+      { re: /쉽게 찾을 수 있다/g, to: '효율적으로 검색·열람할 수 있다', lv: ['mid', 'high'] },
+      { re: /도움을 준다/g, to: '완화하는 역할을 한다', lv: ['mid', 'high'] },
+      { re: /넓게 확보하는 것이 중요하다/g, to: '구조적으로 확충하는 과제가 요구된다', lv: ['high'] },
+      { re: /생명들을 품어 주었다/g, to: '생태적 기반을 이루었다', lv: ['high'] },
+      { re: /경험을 쌓을 수 있다/g, to: '자기주도적 탐색 역량을 기를 수 있다', lv: ['mid', 'high'] }
+    ];
+
     let activeLevel = 'e56';
     let lastPassage = '';
     let lastVocab = [];
@@ -365,6 +408,7 @@
     const sampleSelect = document.getElementById('sampleSelect');
     const charBadge = document.getElementById('charBadge');
     const levelBadge = document.getElementById('levelBadge');
+    const levelDesc = document.getElementById('levelDesc');
     const passageOut = document.getElementById('passageOut');
     const vocabTip = document.getElementById('vocabTip');
     const vocabOut = document.getElementById('vocabOut');
@@ -405,11 +449,20 @@
         EASY_WORDS.forEach((item) => {
           if (item.lv.includes(lv)) cur = cur.replace(item.re, item.easy);
         });
+        LEVEL_UP_PHRASES.forEach((item) => {
+          if (item.lv.includes(lv)) cur = cur.replace(item.re, item.to);
+        });
         if (LEVELS[lv].polite) {
           cur = toPoliteEnding(cur);
         }
         return cur;
       });
+
+      if (lv === 'mid' && out.length >= 2) {
+        out.push('핵심 요점: 제시된 사실과 연결 관계를 파악하며 읽는 것이 중요하다.');
+      } else if (lv === 'high' && out.length >= 2) {
+        out.push('독해 관점: 글쓴이의 논지 전개 방식과 핵심 개념의 의미를 비판적으로 검토해 보자.');
+      }
 
       return out.join(' ');
     }
@@ -434,53 +487,67 @@
       return found;
     }
 
-    function makeQuizFromPassage(passage, vocab) {
-      const sents = splitSentences(passage);
-      const leadSent = sents[0] || passage;
-      const target = vocab[0] || { word: '핵심 내용', meaning: '글에서 전하려는 중심 생각' };
+    function shortenPhrase(sent, maxLen = 36) {
+      const clean = sent.replace(/[.!?]+$/, '').trim();
+      if (clean.length <= maxLen) return clean;
+      const cut = clean.slice(0, maxLen);
+      const lastSpace = cut.lastIndexOf(' ');
+      return (lastSpace > 12 ? cut.slice(0, lastSpace) : cut) + '…';
+    }
 
-      // 본문 문장 기반으로 3문항 생성
-      const q1Correct = sents.length > 1
-        ? `${sents[0]} ${sents[1]}`
-        : leadSent;
+    function makeQuizFromPassage(passage, vocab, lv) {
+      const sents = splitSentences(passage).filter(
+        (s) => !s.startsWith('핵심 요점:') && !s.startsWith('독해 관점:')
+      );
+      const firstShort = shortenPhrase(sents[0] || passage, 34);
+      const secondShort = sents[1] ? shortenPhrase(sents[1], 34) : '주요 내용의 흐름';
+      const target = vocab[0] || { word: '핵심 낱말', meaning: '글에서 중요하게 쓰인 말' };
+
+      const q1PromptByLv = {
+        e12: '1. [글의 내용] 이 글에서 이야기하는 내용으로 알맞은 것은 무엇일까요?',
+        e34: '1. [내용 파악] 이 글의 주요 내용으로 알맞은 것은 무엇인가요?',
+        e56: '1. [중심 내용] 이 글에서 다루는 핵심 내용으로 가장 알맞은 것은?',
+        mid: '1. [핵심 요지] 이 글의 서술 방향과 핵심 내용으로 알맞은 것은?',
+        high: '1. [논지 파악] 이 글의 핵심 초점으로 가장 적절한 것은?'
+      }[lv];
 
       const q1 = {
-        q: '1. [내용 이해] 이 글의 내용과 가장 잘 맞는 설명은 무엇인가요?',
+        q: q1PromptByLv,
         choices: [
-          q1Correct,
-          '글에 언급되지 않은 새로운 사건을 지어낸 내용이다.',
-          '글의 주제와 전혀 관련 없는 이야기이다.'
+          `${firstShort} · ${secondShort}`,
+          '글에 나오지 않은 허구의 사건',
+          '본문과 무관한 다른 주제'
         ],
         answer: 0,
-        explain: '본문에 제시된 내용을 바탕으로 가장 알맞은 설명을 고르는 문항입니다.'
+        explain: '본문의 앞부분에서 다루는 핵심 내용을 짧게 요약한 보기입니다.'
       };
 
       const blankSent = sents.find((s) => s.includes(target.word));
-      const blankPrompt = blankSent
-        ? blankSent.replace(target.word, '____')
-        : `"${target.word}"의 뜻으로 알맞은 것은 무엇인가요?`;
+      const shortBlank = blankSent
+        ? shortenPhrase(blankSent.replace(target.word, '____'), 40)
+        : `"${target.word}"이 들어갈 알맞은 말은?`;
 
       const distractors = vocab.slice(1, 3).map((v) => v.word);
       while (distractors.length < 2) {
-        distractors.push(distractors.length === 0 ? '다른 낱말' : '관련 없는 말');
+        distractors.push(distractors.length === 0 ? '다른 표현' : '관련 없는 말');
       }
 
       const q2 = {
-        q: `2. [어휘·빈칸] 다음 빈칸에 들어갈 말로 알맞은 것은? "${blankPrompt}"`,
+        q: `2. [빈칸 낱말] "${shortBlank}"에서 빈칸에 알맞은 말은?`,
         choices: [target.word, distractors[0], distractors[1]],
         answer: 0,
-        explain: `정답은 "${target.word}"입니다. (${target.meaning})`
+        explain: `빈칸에 들어갈 말은 "${target.word}"입니다.`
       };
 
       const q3 = {
-        q: `3. [단어 뜻 확인] 오늘의 단어장에서 "${target.word}"의 의미로 알맞은 것은?`,
+        q: `3. [단어 뜻] "${target.word}"의 뜻으로 알맞은 것은 무엇인가요?`,
         choices: [
           target.meaning,
-          '글의 내용과 반대되는 뜻',
-          '단어장에 없는 임의의 뜻'
+          '본문과 반대되는 뜻',
+          '단어장에 없는 뜻'
         ],
         answer: 0,
-        explain: `"${target.word}"의 뜻: ${target.meaning}`
+        explain: `"${target.word}"은(는) ${target.meaning} 뜻입니다.`
       };
 
       return [q1, q2, q3];
@@ -490,6 +557,7 @@
       const raw = rawInput.value.trim();
       charBadge.textContent = `${rawInput.value.length}자`;
       levelBadge.textContent = LEVELS[activeLevel].label;
+      levelDesc.textContent = LEVELS[activeLevel].desc;
 
       if (!raw) {
         passageOut.innerHTML = '<p>지문을 입력한 뒤 [지문 변환 & 퀴즈 생성] 버튼을 눌러 주세요.</p>';
@@ -501,7 +569,7 @@
 
       lastPassage = convertPassage(raw, activeLevel);
       lastVocab = pickVocab(raw);
-      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab);
+      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab, activeLevel);
 
       let highlighted = lastPassage;
       [...lastVocab]
@@ -567,7 +635,7 @@
 
     document.getElementById('regenQuizBtn').addEventListener('click', () => {
       if (!lastPassage) return;
-      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab);
+      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab, activeLevel);
       scoreBox.style.display = 'none';
       quizOut.innerHTML = lastQuiz.map((item, qIdx) => `
         <div class="quiz-card">
