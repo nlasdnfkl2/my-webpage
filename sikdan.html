@@ -116,7 +116,7 @@
 
     .main-grid {
       display: grid;
-      grid-template-columns: 370px 1fr;
+      grid-template-columns: 375px 1fr;
       gap: 20px;
       align-items: start;
     }
@@ -236,6 +236,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 4px;
+      gap: 6px;
     }
 
     .slot-badge {
@@ -247,7 +248,8 @@
     }
 
     .time-badge { font-size: 0.72rem; font-weight: 800; color: #444; }
-    .dish-title { font-size: 0.93rem; font-weight: 900; margin-bottom: 4px; word-break: keep-all; }
+    .dish-title { font-size: 0.94rem; font-weight: 900; margin-bottom: 3px; word-break: keep-all; }
+    .dish-tags { font-size: 0.72rem; font-weight: 800; color: #333; margin-bottom: 4px; }
     .dish-ing-preview { font-size: 0.75rem; font-weight: 700; color: #333; margin-bottom: 6px; word-break: keep-all; }
 
     .mini-row { display: flex; gap: 5px; flex-wrap: wrap; }
@@ -389,12 +391,12 @@
   <div class="container">
     <header class="top-header">
       <div>
-        <span class="brand-tag">LAB 31 · 맞춤 식단 &amp; 장보기 플래너</span>
-        <h1>매번 새로 조합되는 맞춤 식단 &amp; 장보기 목록</h1>
-        <p>구성원 수, 알레르기·기피 재료, 보유 재료, 예산, 조리 시간·스타일을 반영해 매번 새로운 식단과 상세 재료를 생성합니다.</p>
+        <span class="brand-tag">LAB 31 · 맞춤 식단 탐색 &amp; 장보기 플래너</span>
+        <h1>목적과 조건에 맞춰 탐색·조합하는 식단 &amp; 장보기 목록</h1>
+        <p>식단 목적, 구성원 수, 제외·보유 재료, 조리 시간, 예산을 지정하면 조건에 맞는 실제 메뉴들을 탐색해 식단과 장보기 목록을 구성합니다.</p>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn primary" id="genNewBtn">새 식단 재생성</button>
+        <button type="button" class="btn primary" id="genNewBtn">새 식단 탐색·조합</button>
         <button type="button" class="btn accent" id="copyListBtn">장보기 목록 복사</button>
         <button type="button" class="btn" id="printBtn">인쇄 / 저장</button>
         <a href="index.html" class="btn dark">포트폴리오</a>
@@ -415,8 +417,8 @@
         <div class="v" id="checkStat">0 / 0</div>
       </div>
       <div class="stat-card c4">
-        <div class="k">생성 조합 회차</div>
-        <div class="v" id="seedStat">#001</div>
+        <div class="k">탐색 후보 메뉴 수</div>
+        <div class="v" id="poolStat">0개</div>
       </div>
     </div>
 
@@ -424,9 +426,17 @@
       <div>
         <section class="panel">
           <div class="panel-head">
-            <h2>1. 맞춤 조건 설정</h2>
+            <h2>1. 탐색 · 조합 조건</h2>
             <span class="pill" id="memberPill">2인 기준</span>
           </div>
+
+          <label class="lbl" for="purposeSelect">식단 목적 · 목표</label>
+          <select id="purposeSelect">
+            <option value="balanced" selected>균형 잡힌 일상 식단</option>
+            <option value="protein">고단백 · 든든한 영양</option>
+            <option value="light">가볍고 산뜻한 식단</option>
+            <option value="comfort">따뜻한 국물 · 집밥</option>
+          </select>
 
           <div class="two-col">
             <div>
@@ -469,8 +479,8 @@
           <label class="lbl" for="avoidInput">기피 식재료 (쉼표 구분)</label>
           <input type="text" id="avoidInput" placeholder="예: 버섯, 오이, 고수">
 
-          <label class="lbl" for="pantryInput">냉장고/집에 이미 있는 재료 (장보기 제외·할인 반영)</label>
-          <input type="text" id="pantryInput" placeholder="예: 쌀, 계란, 양파, 간장">
+          <label class="lbl" for="pantryInput">보유 식재료 (우선 매칭·장보기 0원 반영)</label>
+          <input type="text" id="pantryInput" placeholder="예: 닭가슴살, 두부, 양파, 토마토">
 
           <div class="two-col">
             <div>
@@ -484,15 +494,15 @@
             <div>
               <label class="lbl" for="styleSelect">조리 스타일</label>
               <select id="styleSelect">
-                <option value="mix" selected>다양한 조합</option>
-                <option value="quick">초간단·원팬</option>
-                <option value="home">집밥·정성</option>
+                <option value="mix" selected>전체 스타일</option>
+                <option value="quick">빠른 조리</option>
+                <option value="home">정성 조리</option>
               </select>
             </div>
           </div>
 
           <div class="mini-row" style="margin-top: 14px;">
-            <button type="button" class="btn primary" style="flex:1;" id="applyBtn">조건 적용 후 생성</button>
+            <button type="button" class="btn primary" style="flex:1;" id="applyBtn">조건 탐색 및 조합</button>
             <button type="button" class="btn" id="resetBtn">초기화</button>
           </div>
         </section>
@@ -501,7 +511,7 @@
       <div>
         <section class="panel">
           <div class="panel-head">
-            <h2>2. 생성된 맞춤 식단표</h2>
+            <h2>2. 탐색·조합된 맞춤 식단표</h2>
             <span class="pill" id="metaPill">-</span>
           </div>
           <div class="days-grid" id="daysGrid"></div>
@@ -530,53 +540,192 @@
 
   <script>
     const DAY_LABELS = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
-    const DAY_VIBES = ['활기찬 시작', '가벼운 리듬', '든든한 균형', '산뜻한 전환', '주말 전 에너지', '여유로운 한 끼', '따뜻한 마무리'];
+    const DAY_VIBES = ['활기찬 시작', '균형 리듬', '든든한 한 끼', '산뜻한 전환', '주말 전 에너지', '여유로운 식탁', '따뜻한 마무리'];
 
-    const PROTEINS = [
-      { key: 'tofu', name: '부침두부', unit: '모', perPerson: 0.5, cat: '채소·두부', cost: 2200, allergens: [], spice: false },
-      { key: 'egg', name: '계란', unit: '개', perPerson: 1.5, cat: '계란·유제품', cost: 450, allergens: ['계란'], spice: false },
-      { key: 'chicken', name: '닭가슴살', unit: 'g', perPerson: 120, cat: '정육·수산', cost: 14, allergens: [], spice: false },
-      { key: 'pork', name: '돼지앞다리살', unit: 'g', perPerson: 120, cat: '정육·수산', cost: 18, allergens: ['돼지고기'], spice: false },
-      { key: 'tuna', name: '참치캔', unit: '캔', perPerson: 0.5, cat: '정육·수산', cost: 2400, allergens: [], spice: false },
-      { key: 'shrimp', name: '손질새우', unit: 'g', perPerson: 90, cat: '정육·수산', cost: 26, allergens: ['해산물'], spice: false },
-      { key: 'mackerel', name: '고등어', unit: '쪽', perPerson: 0.5, cat: '정육·수산', cost: 3800, allergens: ['해산물'], spice: false },
-      { key: 'yogurt', name: '플레인요거트', unit: 'g', perPerson: 100, cat: '계란·유제품', cost: 15, allergens: ['유제품'], spice: false }
+    // 실제 요리 메뉴 카탈로그 (목적·끼니·조리시간·스타일·재료 태그 포함)
+    const RECIPE_CATALOG = [
+      {
+        id: 'k-kimchi-stew',
+        name: '돼지고기 묵은지 김치찌개',
+        cuisine: '한식',
+        slots: ['lunch', 'dinner'],
+        purposes: ['comfort', 'balanced'],
+        style: 'home',
+        mins: 25,
+        spicy: true,
+        allergens: ['돼지고기'],
+        ingredients: [
+          { name: '돼지앞다리살', baseQty: 140, unit: 'g', cat: '정육·수산', unitCost: 18 },
+          { name: '묵은지', baseQty: 150, unit: 'g', cat: '채소·두부', unitCost: 10 },
+          { name: '부침두부', baseQty: 0.5, unit: '모', cat: '채소·두부', unitCost: 2200 },
+          { name: '대파', baseQty: 0.5, unit: '대', cat: '채소·두부', unitCost: 1100 }
+        ],
+        steps: [
+          '냄비에 돼지고기와 묵은지를 넣고 들기름에 볶아 겉면과 산미를 잡습니다.',
+          '육수나 물을 붓고 끓어오르면 두부와 어슷 썬 대파를 넣어 중불에서 끓입니다.',
+          '간과 국물 농도를 맞춘 뒤 뜨거울 때 담아냅니다.'
+        ]
+      },
+      {
+        id: 'k-tofu-ricebowl',
+        name: '두부 애호박 덮밥',
+        cuisine: '한식',
+        slots: ['breakfast', 'lunch'],
+        purposes: ['balanced', 'light'],
+        style: 'quick',
+        mins: 14,
+        spicy: false,
+        allergens: [],
+        ingredients: [
+          { name: '부침두부', baseQty: 0.5, unit: '모', cat: '채소·두부', unitCost: 2200 },
+          { name: '애호박', baseQty: 0.5, unit: '개', cat: '채소·두부', unitCost: 1200 },
+          { name: '양파', baseQty: 0.4, unit: '개', cat: '채소·두부', unitCost: 900 },
+          { name: '간장·참기름 양념', baseQty: 1, unit: '회분', cat: '곡물·양념', unitCost: 600 }
+        ],
+        steps: [
+          '두부는 한입 크기로 썰고 애호박과 양파는 반달썰기합니다.',
+          '팬에 양파와 애호박을 먼저 볶다가 두부를 넣고 양념장을 끼얹어 자작하게 졸입니다.',
+          '따뜻한 밥 위에 얹어 참기름 한 방울로 마무리합니다.'
+        ]
+      },
+      {
+        id: 'k-chicken-teriyaki',
+        name: '닭가슴살 데리야끼 구이',
+        cuisine: '일식·한식',
+        slots: ['lunch', 'dinner'],
+        purposes: ['protein', 'balanced'],
+        style: 'home',
+        mins: 20,
+        spicy: false,
+        allergens: [],
+        ingredients: [
+          { name: '닭가슴살', baseQty: 150, unit: 'g', cat: '정육·수산', unitCost: 14 },
+          { name: '브로콜리', baseQty: 80, unit: 'g', cat: '채소·두부', unitCost: 25 },
+          { name: '양파', baseQty: 0.4, unit: '개', cat: '채소·두부', unitCost: 900 },
+          { name: '간장·올리고당 소스', baseQty: 1, unit: '회분', cat: '곡물·양념', unitCost: 700 }
+        ],
+        steps: [
+          '닭가슴살은 먹기 좋은 두께로 저며 밑간하고 브로콜리는 한입 송이로 나눕니다.',
+          '팬에서 닭가슴살과 양파를 노릇하게 구운 뒤 소스를 넣어 윤기 나게 조립니다.',
+          '데친 브로콜리를 곁들여 접시에 담습니다.'
+        ]
+      },
+      {
+        id: 'm-greek-yogurt-bowl',
+        name: '그릭요거트 바나나·베리 보울',
+        cuisine: '양식·브런치',
+        slots: ['breakfast'],
+        purposes: ['light', 'protein'],
+        style: 'quick',
+        mins: 7,
+        spicy: false,
+        allergens: ['유제품'],
+        ingredients: [
+          { name: '플레인요거트', baseQty: 130, unit: 'g', cat: '계란·유제품', unitCost: 15 },
+          { name: '바나나', baseQty: 1, unit: '개', cat: '채소·두부', unitCost: 800 },
+          { name: '오트밀', baseQty: 40, unit: 'g', cat: '곡물·양념', unitCost: 12 }
+        ],
+        steps: [
+          '그릇에 요거트를 담고 슬라이스한 바나나를 올립니다.',
+          '오트밀을 뿌려 식감을 더한 뒤 가볍게 섞어 먹습니다.'
+        ]
+      },
+      {
+        id: 'k-egg-fried-rice',
+        name: '새우·당근 계란볶음밥',
+        cuisine: '중식·한식',
+        slots: ['breakfast', 'lunch'],
+        purposes: ['balanced', 'protein'],
+        style: 'quick',
+        mins: 13,
+        spicy: false,
+        allergens: ['계란', '해산물'],
+        ingredients: [
+          { name: '손질새우', baseQty: 90, unit: 'g', cat: '정육·수산', unitCost: 26 },
+          { name: '계란', baseQty: 1.5, unit: '개', cat: '계란·유제품', unitCost: 450 },
+          { name: '당근', baseQty: 0.3, unit: '개', cat: '채소·두부', unitCost: 800 },
+          { name: '대파', baseQty: 0.3, unit: '대', cat: '채소·두부', unitCost: 1100 }
+        ],
+        steps: [
+          '대파 기름을 낸 팬에 잘게 썬 당근과 손질새우를 빠르게 볶습니다.',
+          '풀어 둔 계란을 넣고 스크램블한 뒤 밥과 소금·후추로 고슬하게 볶아냅니다.'
+        ]
+      },
+      {
+        id: 'w-tomato-tuna-pasta',
+        name: '토마토 참치 파스타',
+        cuisine: '이탈리안',
+        slots: ['lunch', 'dinner'],
+        purposes: ['comfort', 'balanced'],
+        style: 'quick',
+        mins: 18,
+        spicy: false,
+        allergens: [],
+        ingredients: [
+          { name: '파스타면', baseQty: 95, unit: 'g', cat: '곡물·양념', unitCost: 12 },
+          { name: '참치캔', baseQty: 0.5, unit: '캔', cat: '정육·수산', unitCost: 2400 },
+          { name: '방울토마토', baseQty: 120, unit: 'g', cat: '채소·두부', unitCost: 28 },
+          { name: '마늘·올리브오일', baseQty: 1, unit: '회분', cat: '곡물·양념', unitCost: 750 }
+        ],
+        steps: [
+          '파스타면을 끓는 물에 삶아 건집니다.',
+          '올리브오일에 다진 마늘과 방울토마토를 볶다가 기름 뺀 참치와 면수를 넣습니다.',
+          '삶은 면을 넣고 한소끔 볶아 소스가 어우러지게 만듭니다.'
+        ]
+      },
+      {
+        id: 'k-mackerel-braised',
+        name: '무 고등어조림',
+        cuisine: '한식',
+        slots: ['dinner'],
+        purposes: ['comfort', 'protein'],
+        style: 'home',
+        mins: 28,
+        spicy: true,
+        allergens: ['해산물'],
+        ingredients: [
+          { name: '고등어', baseQty: 0.5, unit: '쪽', cat: '정육·수산', unitCost: 3800 },
+          { name: '무', baseQty: 140, unit: 'g', cat: '채소·두부', unitCost: 9 },
+          { name: '양파', baseQty: 0.4, unit: '개', cat: '채소·두부', unitCost: 900 },
+          { name: '고춧가루·간장 양념', baseQty: 1, unit: '회분', cat: '곡물·양념', unitCost: 700 }
+        ],
+        steps: [
+          '냄비 바닥에 나박썬 무를 깔고 양파를 올린 뒤 고등어를 얹습니다.',
+          '조림 양념장과 물을 붓고 무가 투명해질 때까지 자작하게 조립니다.'
+        ]
+      },
+      {
+        id: 'w-chicken-salad-plate',
+        name: '구운 닭가슴살 그린 샐러드',
+        cuisine: '샐러드·건강식',
+        slots: ['breakfast', 'lunch', 'dinner'],
+        purposes: ['light', 'protein'],
+        style: 'quick',
+        mins: 12,
+        spicy: false,
+        allergens: [],
+        ingredients: [
+          { name: '닭가슴살', baseQty: 120, unit: 'g', cat: '정육·수산', unitCost: 14 },
+          { name: '상추·채소믹스', baseQty: 90, unit: 'g', cat: '채소·두부', unitCost: 22 },
+          { name: '방울토마토', baseQty: 80, unit: 'g', cat: '채소·두부', unitCost: 28 },
+          { name: '발사믹·올리브 드레싱', baseQty: 1, unit: '회분', cat: '곡물·양념', unitCost: 800 }
+        ],
+        steps: [
+          '닭가슴살을 팬에 구워 한입 크기로 썹니다.',
+          '씻어 물기를 뺀 채소와 방울토마토 위에 닭가슴살을 올리고 드레싱을 곁들입니다.'
+        ]
+      }
     ];
 
-    const VEGGIES = [
-      { key: 'onion', name: '양파', unit: '개', perPerson: 0.5, cat: '채소·두부', cost: 900, allergens: [], spice: false },
-      { key: 'green-onion', name: '대파', unit: '대', perPerson: 0.4, cat: '채소·두부', cost: 1100, allergens: [], spice: false },
-      { key: 'carrot', name: '당근', unit: '개', perPerson: 0.3, cat: '채소·두부', cost: 800, allergens: [], spice: false },
-      { key: 'lettuce', name: '상추·채소믹스', unit: 'g', perPerson: 60, cat: '채소·두부', cost: 22, allergens: [], spice: false },
-      { key: 'kimchi', name: '묵은지', unit: 'g', perPerson: 100, cat: '채소·두부', cost: 10, allergens: [], spice: true },
-      { key: 'banana', name: '바나나', unit: '개', perPerson: 1, cat: '채소·두부', cost: 800, allergens: [], spice: false }
-    ];
-
-    const BASES_AND_COOKS = [
-      { slot: 'breakfast', title: '덮밥', mins: 12, style: 'quick', spice: false, verb: '고슬한 밥 위에 볶은 재료와 특제 양념을 올려 비벼 냅니다.' },
-      { slot: 'breakfast', title: '보울', mins: 10, style: 'quick', spice: false, verb: '손질한 재료를 한 그릇에 담고 드레싱이나 오일을 가볍게 두릅니다.' },
-      { slot: 'lunch', title: '볶음밥', mins: 15, style: 'quick', spice: false, verb: '팬에 향채와 주재료를 먼저 볶은 뒤 밥과 함께 센 불에서 볶습니다.' },
-      { slot: 'lunch', title: '샐러드·라이스', mins: 14, style: 'quick', spice: false, verb: '아삭한 채소와 익힌 주재료를 곁들여 가볍고 균형 있게 담습니다.' },
-      { slot: 'dinner', title: '찌개·전골', mins: 24, style: 'home', spice: true, verb: '냄비에 재료를 넣고 육수·양념을 부어 자작하게 끓여냅니다.' },
-      { slot: 'dinner', title: '조림·구이', mins: 26, style: 'home', spice: false, verb: '주재료를 노릇하게 굽거나 양념장에 졸여 감칠맛을 살립니다.' }
-    ];
-
-    const SAUCES = [
-      { name: '들기름·간장 양념', cat: '곡물·양념', cost: 600, spice: false },
-      { name: '고추장·마늘 양념', cat: '곡물·양념', cost: 700, spice: true },
-      { name: '굴소스·참기름 양념', cat: '곡물·양념', cost: 650, spice: false },
-      { name: '허브·올리브오일 양념', cat: '곡물·양념', cost: 800, spice: false }
-    ];
-
-    const STORAGE_KEY = 'taeyang_sikdan_gen_v3';
-    let generationSeed = Math.floor(Math.random() * 900) + 10;
+    const STORAGE_KEY = 'taeyang_sikdan_explore_v1';
+    let exploreSeed = Math.floor(Math.random() * 900) + 10;
     let externalRecipes = [];
     let currentDays = [];
     let checkedMap = {};
 
     function randInt(max) {
-      generationSeed = (generationSeed * 1664525 + 1013904223) % 2147483647;
-      return generationSeed % Math.max(1, max);
+      exploreSeed = (exploreSeed * 1664525 + 1013904223) % 2147483647;
+      return exploreSeed % Math.max(1, max);
     }
 
     function classifyCategory(rawIng) {
@@ -598,59 +747,75 @@
       return found;
     }
 
+    function detectPurposes(blob, mins, spicy) {
+      const s = blob.toLowerCase();
+      const list = ['balanced'];
+      if (/chicken|beef|salmon|tuna|egg|protein|yogurt|bean|lentil|tofu/.test(s)) list.push('protein');
+      if (/salad|greens|lettuce|tomato|cucumber|avocado|soup|broth|light|lemon/.test(s) || mins <= 15) list.push('light');
+      if (/soup|stew|curry|pasta|rice|noodle|bake|roast/.test(s) || spicy || mins >= 20) list.push('comfort');
+      return [...new Set(list)];
+    }
+
     async function fetchExternalRecipes() {
       const collected = [];
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3800);
+      const timer = setTimeout(() => controller.abort(), 4500);
 
       try {
-        const [dummyRes, mealRes] = await Promise.allSettled([
-          fetch('https://dummyjson.com/recipes?limit=20', { signal: controller.signal }),
-          fetch('https://www.themealdb.com/api/json/v1/1/search.php?s=chicken', { signal: controller.signal })
-        ]);
+        const queries = ['chicken', 'pasta', 'soup', 'salad'];
+        const mealPromises = queries.map((q) =>
+          fetch(`https://www.themealdb.com/api/json/v1/1/search.php?s=${encodeURIComponent(q)}`, { signal: controller.signal })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null)
+        );
+        const dummyPromise = fetch('https://dummyjson.com/recipes?limit=30', { signal: controller.signal })
+          .then((r) => (r.ok ? r.json() : null))
+          .catch(() => null);
+
+        const [dummyJson, ...mealJsons] = await Promise.all([dummyPromise, ...mealPromises]);
         clearTimeout(timer);
 
-        if (dummyRes.status === 'fulfilled' && dummyRes.value.ok) {
-          const dJson = await dummyRes.value.json();
-          if (Array.isArray(dJson.recipes)) {
-            dJson.recipes.forEach((rec) => {
-              const ings = (rec.ingredients || []).slice(0, 4).map((ingStr) => ({
-                name: ingStr,
-                qtyText: '적당량',
-                cat: classifyCategory(ingStr),
-                unitCost: 1400,
-                scaleQty: 1
-              }));
-              const blob = `${rec.name} ${(rec.ingredients || []).join(' ')} ${(rec.tags || []).join(' ')}`;
-              const totalMins = (Number(rec.prepTimeMinutes) || 10) + (Number(rec.cookTimeMinutes) || 12);
-              const mealTypes = Array.isArray(rec.mealType) ? rec.mealType.map((t) => t.toLowerCase()) : [];
-              let slot = 'lunch';
-              if (mealTypes.some((t) => t.includes('breakfast'))) slot = 'breakfast';
-              else if (mealTypes.some((t) => t.includes('dinner'))) slot = 'dinner';
+        if (dummyJson && Array.isArray(dummyJson.recipes)) {
+          dummyJson.recipes.forEach((rec) => {
+            const ings = (rec.ingredients || []).slice(0, 4).map((ingStr) => ({
+              name: ingStr,
+              baseQty: 0.5,
+              unit: '인분',
+              cat: classifyCategory(ingStr),
+              unitCost: 2400
+            }));
+            const blob = `${rec.name} ${(rec.ingredients || []).join(' ')} ${(rec.tags || []).join(' ')} ${(rec.cuisine || '')}`;
+            const totalMins = (Number(rec.prepTimeMinutes) || 10) + (Number(rec.cookTimeMinutes) || 12);
+            const spicy = /chili|spicy|pepper|curry|jalapeno/i.test(blob);
+            const mealTypes = Array.isArray(rec.mealType) ? rec.mealType.map((t) => t.toLowerCase()) : [];
+            const slots = [];
+            if (mealTypes.some((t) => t.includes('breakfast'))) slots.push('breakfast');
+            if (mealTypes.some((t) => t.includes('lunch'))) slots.push('lunch');
+            if (mealTypes.some((t) => t.includes('dinner'))) slots.push('dinner');
+            if (!slots.length) slots.push('lunch', 'dinner');
 
-              collected.push({
-                id: `ext-dj-${rec.id}`,
-                slot,
-                slotLabel: slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁',
-                name: rec.name,
-                mins: totalMins,
-                style: totalMins <= 18 ? 'quick' : 'home',
-                spicy: /chili|spicy|pepper|curry|jalapeno/i.test(blob),
-                allergens: detectAllergens(blob),
-                image: rec.image || '',
-                ingredients: ings.length ? ings : [{ name: '기본 재료', qtyText: '1회분', cat: '채소·두부', unitCost: 2000, scaleQty: 1 }],
-                steps: Array.isArray(rec.instructions) && rec.instructions.length
-                  ? rec.instructions.slice(0, 4)
-                  : ['재료를 손질한 뒤 조리합니다.']
-              });
+            collected.push({
+              id: `ext-dj-${rec.id}`,
+              name: rec.name,
+              cuisine: rec.cuisine || '글로벌',
+              slots,
+              purposes: detectPurposes(blob, totalMins, spicy),
+              style: totalMins <= 18 ? 'quick' : 'home',
+              mins: totalMins,
+              spicy,
+              allergens: detectAllergens(blob),
+              image: rec.image || '',
+              ingredients: ings.length ? ings : [{ name: '기본 식재료', baseQty: 0.5, unit: '인분', cat: '채소·두부', unitCost: 2000 }],
+              steps: Array.isArray(rec.instructions) && rec.instructions.length
+                ? rec.instructions.slice(0, 4)
+                : ['재료를 손질한 뒤 조리합니다.']
             });
-          }
+          });
         }
 
-        if (mealRes.status === 'fulfilled' && mealRes.value.ok) {
-          const mJson = await mealRes.value.json();
-          if (Array.isArray(mJson.meals)) {
-            mJson.meals.slice(0, 12).forEach((meal) => {
+        mealJsons.forEach((mJson) => {
+          if (mJson && Array.isArray(mJson.meals)) {
+            mJson.meals.slice(0, 8).forEach((meal) => {
               const ings = [];
               for (let i = 1; i <= 4; i++) {
                 const ingName = meal[`strIngredient${i}`];
@@ -658,14 +823,15 @@
                 if (ingName && ingName.trim()) {
                   ings.push({
                     name: ingName.trim(),
-                    qtyText: (measure && measure.trim()) || '1회분',
+                    baseQty: 0.5,
+                    unit: (measure && measure.trim()) || '인분',
                     cat: classifyCategory(ingName),
-                    unitCost: 1600,
-                    scaleQty: 1
+                    unitCost: 2500
                   });
                 }
               }
-              const blob = `${meal.strMeal} ${ings.map((x) => x.name).join(' ')} ${meal.strCategory || ''}`;
+              const blob = `${meal.strMeal} ${ings.map((x) => x.name).join(' ')} ${meal.strCategory || ''} ${meal.strArea || ''}`;
+              const spicy = /chili|spicy|curry|cayenne/i.test(blob);
               const rawSteps = (meal.strInstructions || '')
                 .split(/\r?\n|\.\s+/)
                 .map((s) => s.trim())
@@ -674,28 +840,38 @@
 
               collected.push({
                 id: `ext-mdb-${meal.idMeal}`,
-                slot: 'dinner',
-                slotLabel: '저녁',
                 name: meal.strMeal,
-                mins: 24,
+                cuisine: meal.strArea || meal.strCategory || '월드 레시피',
+                slots: ['lunch', 'dinner'],
+                purposes: detectPurposes(blob, 22, spicy),
                 style: 'home',
-                spicy: /chili|spicy|curry|cayenne/i.test(blob),
+                mins: 22,
+                spicy,
                 allergens: detectAllergens(blob),
                 image: meal.strMealThumb || '',
-                ingredients: ings.length ? ings : [{ name: '닭고기', qtyText: '200g', cat: '정육·수산', unitCost: 3000, scaleQty: 1 }],
+                ingredients: ings.length ? ings : [{ name: '주재료', baseQty: 0.5, unit: '인분', cat: '정육·수산', unitCost: 3000 }],
                 steps: rawSteps.length ? rawSteps : ['재료를 준비해 순서대로 조리합니다.']
               });
             });
           }
-        }
+        });
       } catch (_) {
         clearTimeout(timer);
       }
 
-      externalRecipes = collected;
+      const uniqueMap = new Map();
+      collected.forEach((item) => {
+        if (!uniqueMap.has(item.id)) uniqueMap.set(item.id, item);
+      });
+      externalRecipes = Array.from(uniqueMap.values());
+    }
+
+    function getAllRecipes() {
+      return [...RECIPE_CATALOG, ...externalRecipes];
     }
 
     function getOpts() {
+      const purpose = document.getElementById('purposeSelect').value;
       const members = Math.max(1, Math.min(8, Number(document.getElementById('memberInput').value) || 2));
       const days = Number(document.getElementById('daysSelect').value) || 5;
       const mealsPerDay = Number(document.getElementById('mealsSelect').value) || 3;
@@ -709,109 +885,98 @@
       const pantryList = document.getElementById('pantryInput').value
         .split(',').map((s) => s.trim()).filter(Boolean);
 
-      return { members, days, mealsPerDay, budget, maxMins, style, excludes, avoidList, pantryList };
+      return { purpose, members, days, mealsPerDay, budget, maxMins, style, excludes, avoidList, pantryList };
     }
 
-    function isBlocked(itemName, allergens, spice, opts) {
-      if (opts.excludes.includes('매운맛') && spice) return true;
-      if (allergens.some((a) => opts.excludes.includes(a))) return true;
-      if (opts.avoidList.some((av) => itemName.toLowerCase().includes(av.toLowerCase()))) return true;
-      return false;
+    function isRecipeAllowed(recipe, opts) {
+      if (opts.excludes.includes('매운맛') && recipe.spicy) return false;
+      if (recipe.allergens.some((a) => opts.excludes.includes(a))) return false;
+      if (opts.avoidList.some((av) => recipe.name.toLowerCase().includes(av.toLowerCase()))) return false;
+      if (recipe.ingredients.some((ing) => opts.avoidList.some((av) => ing.name.toLowerCase().includes(av.toLowerCase())))) return false;
+      if (recipe.mins > opts.maxMins + 10) return false;
+      if (opts.style !== 'mix' && recipe.style !== opts.style) return false;
+      return true;
     }
 
-    function buildGeneratedDish(slot, opts) {
-      let protPool = PROTEINS.filter((p) => !isBlocked(p.name, p.allergens, p.spice, opts));
-      if (!protPool.length) protPool = [PROTEINS[0]];
+    function scoreRecipe(recipe, slot, opts) {
+      let score = randInt(30);
+      if (recipe.slots.includes(slot)) score += 35;
+      if (recipe.purposes.includes(opts.purpose)) score += 30;
+      if (recipe.mins <= opts.maxMins) score += 15;
+      const matchedPantry = recipe.ingredients.filter((ing) =>
+        opts.pantryList.some((p) => ing.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(ing.name.toLowerCase()))
+      ).length;
+      score += matchedPantry * 25;
+      return score;
+    }
 
-      let vegPool = VEGGIES.filter((v) => !isBlocked(v.name, v.allergens, v.spice, opts));
-      if (!vegPool.length) vegPool = [VEGGIES[0]];
-
-      let saucePool = SAUCES.filter((s) => !(opts.excludes.includes('매운맛') && s.spice));
-      if (!saucePool.length) saucePool = [SAUCES[0]];
-
-      let basePool = BASES_AND_COOKS.filter((b) => {
-        if (b.slot !== slot) return false;
-        if (opts.excludes.includes('매운맛') && b.spice) return false;
-        if (b.mins > opts.maxMins + 8) return false;
-        if (opts.style !== 'mix' && b.style !== opts.style) return false;
-        return true;
+    function instantiateRecipe(recipe, slot, opts) {
+      const slotLabel = slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁';
+      const scaledIngredients = recipe.ingredients.map((ing) => {
+        const qty = Math.max(0.5, Math.round(ing.baseQty * opts.members * 10) / 10);
+        return {
+          name: ing.name,
+          qtyText: `${qty}${ing.unit}`,
+          cat: ing.cat,
+          unitCost: ing.unitCost,
+          scaleQty: qty
+        };
       });
-      if (!basePool.length) basePool = BASES_AND_COOKS.filter((b) => b.slot === slot);
-      if (!basePool.length) basePool = [BASES_AND_COOKS[0]];
 
-      const base = basePool[randInt(basePool.length)];
-      const prot = protPool[randInt(protPool.length)];
-      const veg = vegPool[randInt(vegPool.length)];
-      const sauce = saucePool[randInt(saucePool.length)];
-
-      const protQty = Math.max(1, Math.round(prot.perPerson * opts.members * 10) / 10);
-      const vegQty = Math.max(1, Math.round(veg.perPerson * opts.members * 10) / 10);
-
-      const detailedIngredients = [
-        { name: prot.name, qtyText: `${protQty}${prot.unit}`, cat: prot.cat, unitCost: prot.cost, scaleQty: protQty },
-        { name: veg.name, qtyText: `${vegQty}${veg.unit}`, cat: veg.cat, unitCost: veg.cost, scaleQty: vegQty },
-        { name: sauce.name, qtyText: `${opts.members}인분 분량`, cat: sauce.cat, unitCost: sauce.cost, scaleQty: 1 }
-      ];
+      const pantryHitCount = scaledIngredients.filter((ing) =>
+        opts.pantryList.some((p) => ing.name.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(ing.name.toLowerCase()))
+      ).length;
 
       return {
-        id: `gen-${slot}-${prot.key}-${veg.key}-${randInt(10000)}`,
+        id: `${recipe.id}-${slot}-${randInt(99999)}`,
+        sourceId: recipe.id,
         slot,
-        slotLabel: slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁',
-        name: `${prot.name}·${veg.name} ${base.title}`,
-        mins: Math.min(opts.maxMins, base.mins),
-        style: base.style,
-        image: '',
-        ingredients: detailedIngredients,
-        steps: [
-          `인원(${opts.members}명)에 맞춰 ${prot.name} ${protQty}${prot.unit}와 ${veg.name} ${vegQty}${veg.unit}를 준비합니다.`,
-          base.verb,
-          `${sauce.name}으로 간을 맞추고 접시에 담아 마무리합니다.`
-        ]
+        slotLabel,
+        name: recipe.name,
+        cuisine: recipe.cuisine,
+        pantryHitCount,
+        mins: Math.min(opts.maxMins, recipe.mins),
+        style: recipe.style,
+        image: recipe.image || '',
+        ingredients: scaledIngredients,
+        steps: recipe.steps
       };
     }
 
-    function createDishForSlot(slot, opts) {
-      const compatibleExt = externalRecipes.filter((r) => {
-        if (isBlocked(r.name, r.allergens, r.spicy, opts)) return false;
-        if (r.ingredients.some((ing) => opts.avoidList.some((av) => ing.name.toLowerCase().includes(av.toLowerCase())))) return false;
-        if (r.mins > opts.maxMins + 10) return false;
-        if (opts.style !== 'mix' && r.style !== opts.style) return false;
-        return true;
-      });
+    function pickExploreRecipe(slot, opts, usedIds) {
+      const all = getAllRecipes();
+      let pool = all.filter((r) => isRecipeAllowed(r, opts));
+      if (!pool.length) pool = RECIPE_CATALOG.filter((r) => !(opts.excludes.includes('매운맛') && r.spicy));
+      if (!pool.length) pool = RECIPE_CATALOG;
 
-      if (compatibleExt.length && randInt(100) < 55) {
-        const picked = compatibleExt[randInt(compatibleExt.length)];
-        const memberFactor = Math.max(1, opts.members * 0.5);
-        return {
-          ...picked,
-          id: `${picked.id}-${randInt(9999)}`,
-          slot,
-          slotLabel: slot === 'breakfast' ? '아침' : slot === 'lunch' ? '점심' : '저녁',
-          mins: Math.min(opts.maxMins, picked.mins),
-          ingredients: picked.ingredients.map((ing) => ({
-            ...ing,
-            scaleQty: Math.round(ing.scaleQty * memberFactor * 10) / 10
-          }))
-        };
-      }
+      const unused = pool.filter((r) => !usedIds.has(r.id));
+      const candidates = unused.length ? unused : pool;
 
-      return buildGeneratedDish(slot, opts);
+      const ranked = candidates
+        .map((r) => ({ r, s: scoreRecipe(r, slot, opts) }))
+        .sort((a, b) => b.s - a.s);
+
+      const topSlice = ranked.slice(0, Math.min(5, ranked.length));
+      const chosen = topSlice[randInt(topSlice.length)].r;
+      usedIds.add(chosen.id);
+      return instantiateRecipe(chosen, slot, opts);
     }
 
     function generateMeals(bumpSeed = true) {
       if (bumpSeed) {
-        generationSeed = ((generationSeed + Math.floor(Math.random() * 97) + 13) % 999) || 1;
+        exploreSeed = ((exploreSeed + Math.floor(Math.random() * 137) + 19) % 9999) || 1;
       }
       const opts = getOpts();
       const slots = opts.mealsPerDay === 3 ? ['breakfast', 'lunch', 'dinner'] : ['lunch', 'dinner'];
+      const usedIds = new Set();
 
       currentDays = [];
       for (let d = 0; d < opts.days; d++) {
         currentDays.push({
           dayIndex: d,
           dayLabel: DAY_LABELS[d % DAY_LABELS.length],
-          vibe: DAY_VIBES[(generationSeed + d + randInt(5)) % DAY_VIBES.length],
-          meals: slots.map((s) => createDishForSlot(s, opts))
+          vibe: DAY_VIBES[(exploreSeed + d + randInt(7)) % DAY_VIBES.length],
+          meals: slots.map((s) => pickExploreRecipe(s, opts, usedIds))
         });
       }
 
@@ -820,11 +985,13 @@
     }
 
     function replaceOneMeal(dIdx, mIdx) {
-      generationSeed = ((generationSeed + 17) % 999) || 1;
+      exploreSeed = ((exploreSeed + 23) % 9999) || 1;
       const opts = getOpts();
       const target = currentDays[dIdx]?.meals[mIdx];
       if (!target) return;
-      currentDays[dIdx].meals[mIdx] = createDishForSlot(target.slot, opts);
+      const usedIds = new Set();
+      currentDays.forEach((day) => day.meals.forEach((m) => { if (m.sourceId) usedIds.add(m.sourceId); }));
+      currentDays[dIdx].meals[mIdx] = pickExploreRecipe(target.slot, opts, usedIds);
       saveAll();
       renderAll();
     }
@@ -866,9 +1033,11 @@
 
     function renderAll() {
       const opts = getOpts();
+      const allowedCount = getAllRecipes().filter((r) => isRecipeAllowed(r, opts)).length;
+
       document.getElementById('memberPill').textContent = `${opts.members}인 기준`;
       document.getElementById('metaPill').textContent = `${opts.days}일 · 하루 ${opts.mealsPerDay}끼`;
-      document.getElementById('seedStat').textContent = `#${String(generationSeed).padStart(3, '0')}`;
+      document.getElementById('poolStat').textContent = `${allowedCount}개`;
 
       const daysGrid = document.getElementById('daysGrid');
       daysGrid.innerHTML = currentDays.map((day, dIdx) => `
@@ -881,13 +1050,14 @@
             <div class="meal-box">
               <div class="meal-top">
                 <span class="slot-badge">${m.slotLabel}</span>
-                <span class="time-badge">약 ${m.mins}분 · ${m.style === 'quick' ? '간편' : '집밥'}</span>
+                <span class="time-badge">약 ${m.mins}분 · ${m.cuisine || ''}</span>
               </div>
               <div class="dish-title">${m.name}</div>
+              ${m.pantryHitCount ? `<div class="dish-tags">보유 식재료 ${m.pantryHitCount}종 활용</div>` : ''}
               <div class="dish-ing-preview">상세 재료: ${m.ingredients.map((i) => `${i.name}(${i.qtyText})`).join(', ')}</div>
               <div class="mini-row">
                 <button type="button" class="mini-btn" data-detail="${dIdx}:${mIdx}">재료·조리법</button>
-                <button type="button" class="mini-btn" data-replace="${dIdx}:${mIdx}">다른 메뉴</button>
+                <button type="button" class="mini-btn" data-replace="${dIdx}:${mIdx}">다른 메뉴 탐색</button>
               </div>
             </div>
           `).join('')}
@@ -946,7 +1116,7 @@
           document.getElementById('modalTitle').textContent = `${meal.name} · 상세 재료 및 조리법`;
           document.getElementById('modalBody').innerHTML = `
             ${meal.image ? `<img src="${meal.image}" alt="${meal.name}" class="modal-thumb">` : ''}
-            <p style="font-weight:800;">구분: ${meal.slotLabel} | 예상 조리 시간: 약 ${meal.mins}분</p>
+            <p style="font-weight:800;">구분: ${meal.slotLabel} | 분류: ${meal.cuisine || '-'} | 예상 조리 시간: 약 ${meal.mins}분</p>
             <table class="ing-table">
               <thead><tr><th>재료명</th><th>분량</th><th>분류</th><th>예상 금액</th></tr></thead>
               <tbody>
@@ -986,7 +1156,7 @@
     function saveAll() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          seed: generationSeed,
+          seed: exploreSeed,
           opts: getOpts(),
           days: currentDays,
           checked: checkedMap
@@ -999,8 +1169,9 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return false;
         const p = JSON.parse(raw);
-        if (p.seed) generationSeed = p.seed;
+        if (p.seed) exploreSeed = p.seed;
         if (p.opts) {
+          document.getElementById('purposeSelect').value = p.opts.purpose || 'balanced';
           document.getElementById('memberInput').value = p.opts.members || 2;
           document.getElementById('daysSelect').value = p.opts.days || 5;
           document.getElementById('mealsSelect').value = p.opts.mealsPerDay || 3;
@@ -1030,6 +1201,7 @@
     document.getElementById('applyBtn').addEventListener('click', () => generateMeals(true));
 
     document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('purposeSelect').value = 'balanced';
       document.getElementById('memberInput').value = 2;
       document.getElementById('daysSelect').value = 5;
       document.getElementById('mealsSelect').value = 3;
@@ -1040,7 +1212,7 @@
       document.getElementById('pantryInput').value = '';
       document.querySelectorAll('#excludeChips input').forEach((cb) => { cb.checked = false; });
       checkedMap = {};
-      generationSeed = Math.floor(Math.random() * 900) + 10;
+      exploreSeed = Math.floor(Math.random() * 900) + 10;
       generateMeals(false);
     });
 
@@ -1080,6 +1252,8 @@
       await fetchExternalRecipes();
       if (!restored) {
         generateMeals(true);
+      } else {
+        renderAll();
       }
     })();
   </script>
