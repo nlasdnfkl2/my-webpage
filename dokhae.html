@@ -265,7 +265,7 @@
     <header class="top-header">
       <div>
         <h1>맞춤형 독해 지원 웹 앱</h1>
-        <p>읽기 자료와 학년 수준을 고르면 수준별 지문, 단어장, 핵심 확인 퀴즈 3문항을 만듭니다.</p>
+        <p>읽기 자료와 학년 수준을 고르면 수준별 지문, 단어장, 이해 확인 퀴즈 3문항을 만듭니다.</p>
       </div>
       <div class="header-actions">
         <button type="button" class="btn primary" id="printBtn">인쇄 / PDF</button>
@@ -340,36 +340,11 @@
     };
 
     const LEVELS = {
-      e12: {
-        label: '초등 1~2학년',
-        desc: '짧고 쉬운 문장과 부드러운 해요체로 풀어 씁니다.',
-        polite: true,
-        focus: '쉬운 말과 친근한 설명'
-      },
-      e34: {
-        label: '초등 3~4학년',
-        desc: '긴 문장을 나누고 어려운 낱말을 쉬운 표현으로 바꿉니다.',
-        polite: false,
-        focus: '문장 구조와 핵심 사실 파악'
-      },
-      e56: {
-        label: '초등 5~6학년',
-        desc: '핵심 의미를 유지하면서 초등 고학년이 읽기 자연스럽게 정리합니다.',
-        polite: false,
-        focus: '중심 생각과 근거 연결'
-      },
-      mid: {
-        label: '중학교',
-        desc: '인과·대비 관계를 분명히 드러내고 설명문 어휘로 다듬습니다.',
-        polite: false,
-        focus: '원인과 결과·주제 요약'
-      },
-      high: {
-        label: '고등학교',
-        desc: '논리적 구조와 핵심 개념의 함의를 압축적으로 정리합니다.',
-        polite: false,
-        focus: '핵심 명제와 추론적 이해'
-      }
+      e12: { label: '초등 1~2학년', desc: '짧고 쉬운 문장과 부드러운 해요체로 풀어 씁니다.', polite: true },
+      e34: { label: '초등 3~4학년', desc: '긴 문장을 나누고 어려운 낱말을 쉬운 표현으로 바꿉니다.', polite: false },
+      e56: { label: '초등 5~6학년', desc: '핵심 의미를 유지하면서 초등 고학년이 읽기 자연스럽게 정리합니다.', polite: false },
+      mid: { label: '중학교', desc: '설명문 어휘를 살려 핵심 원리와 연결 관계를 분명히 합니다.', polite: false },
+      high: { label: '고등학교', desc: '핵심 개념과 논리적 의미를 압축적으로 다듬습니다.', polite: false }
     };
 
     const GLOSSARY = [
@@ -398,6 +373,12 @@
       { re: /생명들을 품어 주었다/g, to: '생태적 기반을 이루었다', lv: ['high'] },
       { re: /경험을 쌓을 수 있다/g, to: '자기주도적 탐색 역량을 기를 수 있다', lv: ['mid', 'high'] }
     ];
+
+    const STOP_WORDS = new Set([
+      '이것', '그것', '저것', '여기', '거기', '저기', '우리', '우리가', '우리는',
+      '대한', '통해', '위해', '따라', '에서', '으로', '에게', '부터', '까지',
+      '있다', '없다', '한다', '된다', '이다', '것이다', '수준', '내용', '부분'
+    ]);
 
     let activeLevel = 'e56';
     let lastPassage = '';
@@ -458,12 +439,6 @@
         return cur;
       });
 
-      if (lv === 'mid' && out.length >= 2) {
-        out.push('핵심 요점: 제시된 사실과 연결 관계를 파악하며 읽는 것이 중요하다.');
-      } else if (lv === 'high' && out.length >= 2) {
-        out.push('독해 관점: 글쓴이의 논지 전개 방식과 핵심 개념의 의미를 비판적으로 검토해 보자.');
-      }
-
       return out.join(' ');
     }
 
@@ -473,11 +448,8 @@
         if (text.includes(g.word) && found.length < 5) found.push(g);
       });
       if (found.length < 3) {
-        const words = text
-          .replace(/[^가-힣\s]/g, ' ')
-          .split(/\s+/)
-          .filter((w) => w.length >= 3);
-        for (const w of [...new Set(words)]) {
+        const words = extractKeywords(text, 8);
+        for (const w of words) {
           if (found.length >= 4) break;
           if (!found.some((f) => f.word === w)) {
             found.push({ word: w, meaning: `글에서 "${w}"이(가) 쓰인 문장의 앞뒤 뜻을 살펴보세요.` });
@@ -487,67 +459,79 @@
       return found;
     }
 
-    function shortenPhrase(sent, maxLen = 36) {
+    function extractKeywords(text, limit = 4) {
+      const counts = new Map();
+      const tokens = text.replace(/[^가-힣\s]/g, ' ').split(/\s+/);
+      tokens.forEach((tok) => {
+        const clean = tok.replace(/(은|는|이|가|을|를|의|에|로|과|와|도|만|부터|까지|처럼|보다|서)$/, '');
+        if (clean.length < 2 || clean.length > 8 || STOP_WORDS.has(clean)) return;
+        counts.set(clean, (counts.get(clean) || 0) + 1);
+      });
+      return Array.from(counts.entries())
+        .sort((a, b) => b[1] - a[1] || b[0].length - a[0].length)
+        .map(([w]) => w)
+        .slice(0, limit);
+    }
+
+    function shortenPhrase(sent, maxLen = 34) {
       const clean = sent.replace(/[.!?]+$/, '').trim();
       if (clean.length <= maxLen) return clean;
       const cut = clean.slice(0, maxLen);
       const lastSpace = cut.lastIndexOf(' ');
-      return (lastSpace > 12 ? cut.slice(0, lastSpace) : cut) + '…';
+      return (lastSpace > 10 ? cut.slice(0, lastSpace) : cut) + '…';
     }
 
-    function makeQuizFromPassage(passage, vocab, lv) {
-      const sents = splitSentences(passage).filter(
-        (s) => !s.startsWith('핵심 요점:') && !s.startsWith('독해 관점:')
-      );
-      const firstShort = shortenPhrase(sents[0] || passage, 34);
-      const secondShort = sents[1] ? shortenPhrase(sents[1], 34) : '주요 내용의 흐름';
-      const target = vocab[0] || { word: '핵심 낱말', meaning: '글에서 중요하게 쓰인 말' };
+    function makeQuizFromPassage(rawText, passage, vocab) {
+      const sents = splitSentences(passage);
+      const keywords = extractKeywords(rawText, 4);
+      const key1 = keywords[0] || (vocab[0] && vocab[0].word) || '핵심 주제';
+      const key2 = keywords[1] || (vocab[1] && vocab[1].word) || '주요 특징';
+      const target = vocab[0] || { word: key1, meaning: '글에서 중요하게 쓰인 말' };
 
-      const q1PromptByLv = {
-        e12: '1. [글의 내용] 이 글에서 이야기하는 내용으로 알맞은 것은 무엇일까요?',
-        e34: '1. [내용 파악] 이 글의 주요 내용으로 알맞은 것은 무엇인가요?',
-        e56: '1. [중심 내용] 이 글에서 다루는 핵심 내용으로 가장 알맞은 것은?',
-        mid: '1. [핵심 요지] 이 글의 서술 방향과 핵심 내용으로 알맞은 것은?',
-        high: '1. [논지 파악] 이 글의 핵심 초점으로 가장 적절한 것은?'
-      }[lv];
-
+      // 1번 문항: 원문 통째 인용 대신 핵심 키워드 기반 요지 문장으로 구성
       const q1 = {
-        q: q1PromptByLv,
+        q: '1. [중심 생각] 이 글의 핵심 내용으로 가장 알맞은 것은 무엇인가요?',
         choices: [
-          `${firstShort} · ${secondShort}`,
-          '글에 나오지 않은 허구의 사건',
-          '본문과 무관한 다른 주제'
+          `"${key1}"과 "${key2}"을 중심으로 글의 핵심 뜻을 전하는 설명이다.`,
+          '글에 나오지 않은 새로운 사건을 지어낸 이야기이다.',
+          '본문의 주제와 전혀 상관없는 다른 분야의 안내문이다.'
         ],
         answer: 0,
-        explain: '본문의 앞부분에서 다루는 핵심 내용을 짧게 요약한 보기입니다.'
+        explain: `본문에서 반복해 다루는 "${key1}", "${key2}" 관련 핵심 내용을 고르는 문항입니다.`
       };
 
       const blankSent = sents.find((s) => s.includes(target.word));
       const shortBlank = blankSent
-        ? shortenPhrase(blankSent.replace(target.word, '____'), 40)
-        : `"${target.word}"이 들어갈 알맞은 말은?`;
+        ? shortenPhrase(blankSent.replace(target.word, '____'), 38)
+        : `"${target.word}"이(가) 들어갈 알맞은 낱말은?`;
 
-      const distractors = vocab.slice(1, 3).map((v) => v.word);
+      const distractors = [];
+      vocab.slice(1, 3).forEach((v) => distractors.push(v.word));
+      keywords.forEach((k) => {
+        if (distractors.length < 2 && k !== target.word && !distractors.includes(k)) {
+          distractors.push(k);
+        }
+      });
       while (distractors.length < 2) {
-        distractors.push(distractors.length === 0 ? '다른 표현' : '관련 없는 말');
+        distractors.push(distractors.length === 0 ? '다른 낱말' : '관련 없는 말');
       }
 
       const q2 = {
-        q: `2. [빈칸 낱말] "${shortBlank}"에서 빈칸에 알맞은 말은?`,
+        q: `2. [빈칸 채우기] "${shortBlank}"에서 빈칸에 알맞은 말은?`,
         choices: [target.word, distractors[0], distractors[1]],
         answer: 0,
-        explain: `빈칸에 들어갈 말은 "${target.word}"입니다.`
+        explain: `빈칸에 알맞은 말은 "${target.word}"입니다.`
       };
 
       const q3 = {
-        q: `3. [단어 뜻] "${target.word}"의 뜻으로 알맞은 것은 무엇인가요?`,
+        q: `3. [단어 뜻 확인] 오늘의 단어장에서 "${target.word}"의 뜻으로 알맞은 것은?`,
         choices: [
           target.meaning,
-          '본문과 반대되는 뜻',
-          '단어장에 없는 뜻'
+          '글의 뜻과 반대되는 의미',
+          '단어장에 없는 임의의 뜻'
         ],
         answer: 0,
-        explain: `"${target.word}"은(는) ${target.meaning} 뜻입니다.`
+        explain: `"${target.word}"의 뜻은 ${target.meaning}입니다.`
       };
 
       return [q1, q2, q3];
@@ -569,7 +553,7 @@
 
       lastPassage = convertPassage(raw, activeLevel);
       lastVocab = pickVocab(raw);
-      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab, activeLevel);
+      lastQuiz = makeQuizFromPassage(raw, lastPassage, lastVocab);
 
       let highlighted = lastPassage;
       [...lastVocab]
@@ -634,8 +618,9 @@
     });
 
     document.getElementById('regenQuizBtn').addEventListener('click', () => {
-      if (!lastPassage) return;
-      lastQuiz = makeQuizFromPassage(lastPassage, lastVocab, activeLevel);
+      const raw = rawInput.value.trim();
+      if (!raw || !lastPassage) return;
+      lastQuiz = makeQuizFromPassage(raw, lastPassage, lastVocab);
       scoreBox.style.display = 'none';
       quizOut.innerHTML = lastQuiz.map((item, qIdx) => `
         <div class="quiz-card">
