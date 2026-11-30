@@ -88,6 +88,7 @@
     .btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 var(--black); }
     .btn.primary { background: var(--green); }
     .btn.accent { background: var(--pink); }
+    .btn.sync { background: var(--cyan); }
     .btn.dark { background: var(--black); color: var(--yellow); }
     .btn.dark:hover { background: var(--yellow); color: var(--black); }
 
@@ -161,7 +162,7 @@
     }
     label.lbl:first-child { margin-top: 0; }
 
-    select, input[type="number"], input[type="text"] {
+    select, input[type="number"], input[type="text"], input[type="url"], input[type="date"], textarea {
       width: 100%;
       font-family: inherit;
       font-size: 0.88rem;
@@ -173,7 +174,14 @@
       box-shadow: 2px 2px 0 var(--black);
     }
 
-    select:focus, input:focus { outline: none; background: #fffdf2; border-color: var(--blue); }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+
+    select:focus, input:focus, textarea:focus { outline: none; background: #fffdf2; border-color: var(--blue); }
 
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
@@ -328,9 +336,9 @@
       background: var(--paper);
       border: var(--border-thick);
       box-shadow: 8px 8px 0 var(--black);
-      max-width: 560px;
+      max-width: 620px;
       width: 100%;
-      max-height: 88dvh;
+      max-height: 90dvh;
       overflow-y: auto;
     }
 
@@ -372,6 +380,31 @@
     .modal-content ol { padding-left: 18px; margin-top: 6px; }
     .modal-content li { margin-bottom: 6px; font-weight: 600; }
 
+    .sync-card {
+      background: var(--bg);
+      border: 2px solid var(--black);
+      box-shadow: 3px 3px 0 var(--black);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .sync-card h3 {
+      font-size: 0.92rem;
+      font-weight: 900;
+      margin-bottom: 4px;
+    }
+    .sync-card p {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .sync-status {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      min-height: 1.2em;
+    }
+
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
       .header-actions, .mini-row, #genNewBtn, #applyBtn, #resetBtn { display: none !important; }
@@ -389,6 +422,7 @@
       </div>
       <div class="header-actions">
         <button type="button" class="btn primary" id="genNewBtn">새 식단 탐색·조합</button>
+        <button type="button" class="btn sync" id="openSyncBtn">앱·외부 연동</button>
         <button type="button" class="btn accent" id="copyListBtn">장보기 목록 복사</button>
         <button type="button" class="btn" id="printBtn">인쇄 / 저장</button>
         <a href="index.html" class="btn dark">포트폴리오</a>
@@ -520,6 +554,7 @@
     </div>
   </div>
 
+  <!-- 상세 재료 및 레시피 모달 -->
   <div class="modal-bg" id="detailModal" role="dialog" aria-modal="true" aria-label="상세 재료 및 레시피">
     <div class="modal-box">
       <div class="modal-top">
@@ -530,11 +565,63 @@
     </div>
   </div>
 
+  <!-- 스마트폰/컴퓨터 앱 & 외부 서비스 연동 모달 -->
+  <div class="modal-bg" id="syncModal" role="dialog" aria-modal="true" aria-label="스마트폰·컴퓨터 앱 및 외부 서비스 연동">
+    <div class="modal-box">
+      <div class="modal-top">
+        <span>앱·외부 서비스 연동 (Google Keep · 캘린더 · 시트/웹훅)</span>
+        <button type="button" class="modal-x" id="syncModalClose">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="sync-card">
+          <h3>1. Google Keep(구글 킵) 메모 연동</h3>
+          <p>식단표와 장보기 체크리스트를 Keep 메모 형식으로 복사한 뒤, 새 메모 작성 화면을 열거나 바로 붙여넣어 저장하세요.</p>
+          <div class="mini-row">
+            <button type="button" class="btn primary" id="copyKeepBtn">Keep 메모 텍스트 복사</button>
+            <a href="https://keep.google.com/#home" target="_blank" rel="noopener noreferrer" class="btn sync">Google Keep 열기 &nearr;</a>
+          </div>
+        </div>
+
+        <div class="sync-card">
+          <h3>2. 스마트폰/PC 캘린더(.ics) &amp; 스프레드시트(.csv) 내보내기</h3>
+          <p>식단 일정을 캘린더 파일(.ics)로 저장해 모바일/데스크톱 캘린더 앱에 추가하거나, 장보기 목록을 CSV로 내려받아 시트·노션·할 일 앱에서 활용하세요.</p>
+          <div class="two-col" style="margin-bottom:8px;">
+            <div>
+              <label class="lbl" for="icsStartDate">식단 시작일 (캘린더용)</label>
+              <input type="date" id="icsStartDate">
+            </div>
+            <div>
+              <label class="lbl" style="opacity:0;">내보내기</label>
+              <button type="button" class="btn" style="width:100%;justify-content:center;" id="downloadIcsBtn">캘린더(.ics) 저장</button>
+            </div>
+          </div>
+          <div class="mini-row">
+            <button type="button" class="btn accent" id="downloadCsvBtn">장보기 CSV 저장</button>
+          </div>
+        </div>
+
+        <div class="sync-card">
+          <h3>3. 웹훅 / Apps Script / 자동화 앱(iOS 단축어·Make·Zapier) 전송</h3>
+          <p>외부 엔드포인트 URL을 입력해 현재 식단·장보기 데이터를 JSON으로 전송하거나, 연동 페이로드를 복사할 수 있습니다.</p>
+          <label class="lbl" for="webhookUrlInput">연동 웹훅 / Apps Script URL</label>
+          <input type="url" id="webhookUrlInput" placeholder="https://script.google.com/macros/s/.../exec 또는 웹훅 URL">
+          <div class="mini-row" style="margin-top:10px;">
+            <button type="button" class="btn primary" id="sendWebhookBtn">데이터 전송 (POST)</button>
+            <button type="button" class="btn" id="copyJsonBtn">연동 JSON 복사</button>
+          </div>
+          <div class="sync-status" id="syncStatusMsg"></div>
+        </div>
+
+        <label class="lbl" for="syncPreviewText">연동 미리보기 (Google Keep / 메모 앱 붙여넣기용)</label>
+        <textarea id="syncPreviewText" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
   <script>
     const DAY_LABELS = ['월요일', '화요일', '수요일', '목요일', '금요일', '토요일', '일요일'];
     const DAY_VIBES = ['활기찬 시작', '균형 리듬', '든든한 한 끼', '산뜻한 전환', '주말 전 에너지', '여유로운 식탁', '따뜻한 마무리'];
 
-    // 한국어 메뉴 카탈로그 (단가는 1인 기준 원 단위, 실제 소분·조합 비용 반영)
     const RECIPE_CATALOG = [
       {
         id: 'k-tofu-ricebowl',
@@ -791,6 +878,7 @@
     ];
 
     const STORAGE_KEY = 'taeyang_sikdan_ko_budget_v1';
+    const WEBHOOK_STORAGE_KEY = 'taeyang_sikdan_webhook_url_v1';
     let exploreSeed = Math.floor(Math.random() * 900) + 10;
     let currentDays = [];
     let checkedMap = {};
@@ -940,7 +1028,6 @@
         });
       }
 
-      // 예산 한도 초과 시: 가장 비싼 끼니부터 더 저렴한 허용 메뉴로 교체해 예산 내에 맞춤
       const allowedPool = RECIPE_CATALOG.filter((r) => isRecipeAllowed(r, opts));
       const cheapSorted = [...allowedPool].sort((a, b) => estimateMealCost(a, opts) - estimateMealCost(b, opts));
 
@@ -1026,6 +1113,55 @@
       return { byCat, totalCost, totalItems };
     }
 
+    function buildKeepNoteText() {
+      const opts = getOpts();
+      const { byCat, totalCost } = aggregateGroceries(opts);
+      const lines = [
+        `맞춤 식단 & 장보기 (${opts.members}인 · ${opts.days}일 · 예상 ${totalCost.toLocaleString()}원)`,
+        '',
+        '[식단표]'
+      ];
+      currentDays.forEach((day, dIdx) => {
+        const mealSummary = day.meals.map((m) => `${m.slotLabel}: ${m.name}`).join(' / ');
+        lines.push(`• ${day.dayLabel}(DAY ${dIdx + 1}) - ${mealSummary}`);
+      });
+      lines.push('', '[장보기 체크리스트]');
+      Object.keys(byCat).forEach((cat) => {
+        lines.push(`■ ${cat}`);
+        Object.values(byCat[cat]).forEach((it) => {
+          const mark = checkedMap[`${cat}__${it.name}`] ? '[x]' : '[ ]';
+          lines.push(`${mark} ${it.name} (${it.totalQty}${it.unit}) - ${it.inPantry ? '보유' : `${it.cost.toLocaleString()}원`}`);
+        });
+      });
+      return lines.join('\n');
+    }
+
+    function buildExportPayload() {
+      const opts = getOpts();
+      const { byCat, totalCost } = aggregateGroceries(opts);
+      const groceries = [];
+      Object.keys(byCat).forEach((cat) => {
+        Object.values(byCat[cat]).forEach((it) => {
+          groceries.push({
+            category: cat,
+            name: it.name,
+            quantity: it.totalQty,
+            unit: it.unit,
+            cost: it.cost,
+            inPantry: it.inPantry,
+            checked: !!checkedMap[`${cat}__${it.name}`]
+          });
+        });
+      });
+      return {
+        exportedAt: new Date().toISOString(),
+        options: opts,
+        estimatedTotalCost: totalCost,
+        days: currentDays,
+        groceries
+      };
+    }
+
     function renderAll() {
       const opts = getOpts();
       const allowedCount = RECIPE_CATALOG.filter((r) => isRecipeAllowed(r, opts)).length;
@@ -1102,6 +1238,9 @@
 
       document.getElementById('checkStat').textContent = `${checkedCnt} / ${totalItems}`;
       document.getElementById('groceryPill').textContent = `${totalItems}개`;
+
+      const previewBox = document.getElementById('syncPreviewText');
+      if (previewBox) previewBox.value = buildKeepNoteText();
 
       daysGrid.querySelectorAll('[data-detail]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -1190,6 +1329,22 @@
       return false;
     }
 
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function escapeIcsText(str) {
+      return String(str).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+    }
+
     document.getElementById('genNewBtn').addEventListener('click', () => generateMeals(true));
     document.getElementById('applyBtn').addEventListener('click', () => generateMeals(true));
 
@@ -1226,6 +1381,137 @@
         alert('상세 장보기 목록이 복사되었습니다.');
       } catch (_) {
         prompt('아래 장보기 목록을 복사하세요:', txt);
+      }
+    });
+
+    // 연동 모달 제어
+    const syncModal = document.getElementById('syncModal');
+    const syncStatusMsg = document.getElementById('syncStatusMsg');
+    const webhookUrlInput = document.getElementById('webhookUrlInput');
+    const icsStartDateInput = document.getElementById('icsStartDate');
+
+    const todayLocal = new Date();
+    const yyyy = todayLocal.getFullYear();
+    const mm = String(todayLocal.getMonth() + 1).padStart(2, '0');
+    const dd = String(todayLocal.getDate()).padStart(2, '0');
+    icsStartDateInput.value = `${yyyy}-${mm}-${dd}`;
+
+    try {
+      const savedUrl = localStorage.getItem(WEBHOOK_STORAGE_KEY);
+      if (savedUrl) webhookUrlInput.value = savedUrl;
+    } catch (_) {}
+
+    document.getElementById('openSyncBtn').addEventListener('click', () => {
+      syncStatusMsg.textContent = '';
+      document.getElementById('syncPreviewText').value = buildKeepNoteText();
+      syncModal.classList.add('open');
+    });
+
+    document.getElementById('syncModalClose').addEventListener('click', () => syncModal.classList.remove('open'));
+    syncModal.addEventListener('click', (e) => {
+      if (e.target.id === 'syncModal') syncModal.classList.remove('open');
+    });
+
+    document.getElementById('copyKeepBtn').addEventListener('click', async () => {
+      const txt = buildKeepNoteText();
+      document.getElementById('syncPreviewText').value = txt;
+      try {
+        await navigator.clipboard.writeText(txt);
+        syncStatusMsg.textContent = 'Google Keep 메모용 내용이 복사되었습니다. Keep 새 메모에 붙여넣으세요.';
+      } catch (_) {
+        prompt('아래 내용을 복사해 Google Keep에 붙여넣으세요:', txt);
+      }
+    });
+
+    document.getElementById('downloadIcsBtn').addEventListener('click', () => {
+      const baseDateStr = icsStartDateInput.value || `${yyyy}-${mm}-${dd}`;
+      const [by, bm, bd] = baseDateStr.split('-').map(Number);
+      const slotHourMap = { breakfast: 8, lunch: 12, dinner: 18 };
+      const events = [];
+
+      currentDays.forEach((day, dIdx) => {
+        const dt = new Date(by, (bm || 1) - 1, (bd || 1) + dIdx);
+        const yStr = dt.getFullYear();
+        const mStr = String(dt.getMonth() + 1).padStart(2, '0');
+        const dStr = String(dt.getDate()).padStart(2, '0');
+
+        day.meals.forEach((meal, mIdx) => {
+          const hr = slotHourMap[meal.slot] ?? (9 + mIdx * 4);
+          const hhStart = String(hr).padStart(2, '0');
+          const hhEnd = String(Math.min(23, hr + 1)).padStart(2, '0');
+          const ings = meal.ingredients.map((i) => `${i.name}(${i.qtyText})`).join(', ');
+          events.push([
+            'BEGIN:VEVENT',
+            `UID:sikdan-${yStr}${mStr}${dStr}-${meal.slot}-${dIdx}@taeyang`,
+            `DTSTAMP:${yStr}${mStr}${dStr}T000000Z`,
+            `DTSTART:${yStr}${mStr}${dStr}T${hhStart}0000`,
+            `DTEND:${yStr}${mStr}${dStr}T${hhEnd}0000`,
+            `SUMMARY:${escapeIcsText(`[${meal.slotLabel}] ${meal.name}`)}`,
+            `DESCRIPTION:${escapeIcsText(`조리 약 ${meal.mins}분 | 재료: ${ings}`)}`,
+            'END:VEVENT'
+          ].join('\r\n'));
+        });
+      });
+
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Mun Tae-yang//Meal Planner//KO',
+        ...events,
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      downloadFile(`식단표_${baseDateStr}.ics`, icsContent, 'text/calendar;charset=utf-8');
+      syncStatusMsg.textContent = `캘린더 파일(식단표_${baseDateStr}.ics)이 저장되었습니다.`;
+    });
+
+    document.getElementById('downloadCsvBtn').addEventListener('click', () => {
+      const payload = buildExportPayload();
+      const rows = ['카테고리,재료명,수량,단위,예상금액(원),보유여부,체크여부'];
+      payload.groceries.forEach((g) => {
+        rows.push([
+          `"${g.category}"`,
+          `"${g.name}"`,
+          g.quantity,
+          `"${g.unit}"`,
+          g.cost,
+          g.inPantry ? '보유' : '구매필요',
+          g.checked ? '완료' : '미완료'
+        ].join(','));
+      });
+      downloadFile('장보기_목록.csv', '\uFEFF' + rows.join('\n'), 'text/csv;charset=utf-8');
+      syncStatusMsg.textContent = '장보기 목록 CSV(장보기_목록.csv)가 다운로드되었습니다.';
+    });
+
+    document.getElementById('copyJsonBtn').addEventListener('click', async () => {
+      const jsonStr = JSON.stringify(buildExportPayload(), null, 2);
+      try {
+        await navigator.clipboard.writeText(jsonStr);
+        syncStatusMsg.textContent = '연동용 JSON 데이터가 클립보드에 복사되었습니다.';
+      } catch (_) {
+        prompt('아래 JSON 데이터를 복사하세요:', jsonStr);
+      }
+    });
+
+    document.getElementById('sendWebhookBtn').addEventListener('click', async () => {
+      const url = webhookUrlInput.value.trim();
+      if (!url) {
+        syncStatusMsg.textContent = '전송할 웹훅 또는 Apps Script URL을 입력해 주세요.';
+        return;
+      }
+      try { localStorage.setItem(WEBHOOK_STORAGE_KEY, url); } catch (_) {}
+
+      syncStatusMsg.textContent = '외부 서비스로 데이터를 전송하는 중...';
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(buildExportPayload())
+        });
+        syncStatusMsg.textContent = '전송 요청을 완료했습니다. (외부 앱/시트 수신 내역을 확인해 주세요.)';
+      } catch (err) {
+        syncStatusMsg.textContent = `전송 중 오류가 발생했습니다: ${err.message}`;
       }
     });
 
